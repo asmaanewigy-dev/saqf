@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>سقف — شطّب شقتك تحت سقف ميزانيتك</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ground:#E9EBEF; --card:#FFFFFF; --text:#0B1530; --muted:#555F74; --line:#D5D9E1; --soft:#F1F3F7;
+  --blue:#2446F0; --blue-soft:#E8EDFF; --yellow:#FFC531; --yellow-ink:#0B1530; --yellow-soft:#FFF3CF; --yellow-mark:#8A5A00;
+  --good:#1E6B45; --good-bg:#DDF3E6; --bad:#A62E24; --bad-bg:#FBE3E0;
+  --hero:#0B1530; --hero-text:#FFFFFF; --hero-muted:#AEB8CF; --hero-line:rgba(255,255,255,.26);
+  --strong:#0B1530; --strong-text:#FFFFFF; --grid:rgba(255,255,255,.045);
+  color-scheme:light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --ground:#0A1122; --card:#141E36; --text:#E8ECF5; --muted:#A3AEC6; --line:#26324F; --soft:#1B2742;
+  --blue:#6A84FF; --blue-soft:#1D2A55; --yellow-soft:#3A2F0E; --yellow-mark:#FFC531;
+  --good:#6BD19E; --good-bg:#12321F; --bad:#FF8A7A; --bad-bg:#3A1A17;
+  --hero:#050B18; --strong:#E8ECF5; --strong-text:#0B1530; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --ground:#0A1122; --card:#141E36; --text:#E8ECF5; --muted:#A3AEC6; --line:#26324F; --soft:#1B2742;
+  --blue:#6A84FF; --blue-soft:#1D2A55; --yellow-soft:#3A2F0E; --yellow-mark:#FFC531;
+  --good:#6BD19E; --good-bg:#12321F; --bad:#FF8A7A; --bad-bg:#3A1A17;
+  --hero:#050B18; --strong:#E8ECF5; --strong-text:#0B1530; color-scheme:dark;}
+*,*::before,*::after{box-sizing:inherit}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100%;background:var(--ground);color:var(--text);font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif;font-size:15px;line-height:1.6}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--ground)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--blue)}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.app{max-width:480px;margin:0 auto;min-height:100vh;position:relative;padding-bottom:96px}
+.d{font-family:"Alexandria","IBM Plex Sans Arabic",Tahoma,sans-serif}
+.n{direction:ltr;unicode-bidi:isolate;display:inline-block;font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.pad{padding:18px}
+h1,h2,h3{margin:0;font-family:"Alexandria","IBM Plex Sans Arabic",sans-serif;line-height:1.3}
+.grid-bg{background-color:var(--hero);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px}
+
+/* top bar */
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.icon-btn{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:center;flex:none}
+.icon-btn svg{width:20px;height:20px;stroke:var(--text);fill:none;stroke-width:2;stroke-linecap:round}
+.on-hero .icon-btn{background:transparent;border-color:var(--hero-line)}
+.on-hero .icon-btn svg{stroke:#fff}
+
+/* splash */
+.splash{min-height:100vh;color:#fff;display:flex;flex-direction:column;padding:28px 26px calc(32px + env(safe-area-inset-bottom,0px))}
+.splash h1{font-weight:900;font-size:clamp(120px,40vw,176px);line-height:.95;letter-spacing:-2px}
+.ceil{display:flex;align-items:center;gap:8px}
+.ceil i{width:2px;height:14px;background:var(--yellow)}
+.ceil b{flex:1;border-top:3px dashed var(--yellow)}
+.btn{display:flex;justify-content:center;align-items:center;min-height:52px;border-radius:14px;border:0;font-weight:600;font-size:15.5px;text-decoration:none;padding:0 16px;width:100%}
+.btn.y{background:var(--yellow);color:var(--yellow-ink);font-family:"Alexandria",sans-serif;font-weight:700}
+.btn.b{background:var(--blue);color:#fff}
+.btn.s{background:var(--strong);color:var(--strong-text)}
+.btn.o{background:transparent;border:1.5px solid var(--line);color:var(--text)}
+.on-hero .btn.o{border-color:var(--hero-line);color:#fff}
+.btn.sm{min-height:40px;width:auto;font-size:13.5px;border-radius:10px;padding:0 14px}
+
+/* hero card */
+.hero{background:var(--hero);color:#fff;border-radius:22px;padding:20px 18px 18px}
+.hero .lbl{font-size:13px;color:var(--hero-muted)}
+.big{font-family:"Alexandria",sans-serif;font-weight:800;font-size:42px;letter-spacing:-1px;line-height:1.15}
+.gauge{position:relative;margin-top:30px}
+.gauge .track{display:flex;height:44px;gap:2px;border-radius:8px;overflow:hidden;background:rgba(255,255,255,.06)}
+.gauge .mark{position:absolute;top:-24px;bottom:-6px;border-right:2.5px dashed var(--yellow)}
+.gauge .mark span{position:absolute;top:-3px;right:6px;font-size:11.5px;color:var(--yellow);white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:12px;font-size:11.5px;color:#C3CBDD}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend i{width:8px;height:8px;display:inline-block}
+
+/* cards & lists */
+.stack{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border-radius:16px;padding:14px}
+.row-link{display:flex;align-items:center;gap:12px;background:var(--card);border:0;border-radius:14px;padding:10px 12px;text-decoration:none;color:var(--text);width:100%;text-align:right}
+.row-link .t{flex:1;min-width:0}
+.row-link .t b{display:block;font-weight:600}
+.row-link .t small{display:block;font-size:12.5px;color:var(--muted)}
+.row-link .v{font-family:"Alexandria",sans-serif;font-weight:600}
+.alert{display:flex;align-items:center;gap:12px;background:var(--card);border:1.5px solid var(--yellow);border-radius:16px;padding:12px 14px;color:var(--text);width:100%;text-align:right}
+.alert .ic{width:40px;height:40px;flex:none;border-radius:10px;background:var(--yellow-soft);display:flex;align-items:center;justify-content:center}
+.alert .ic svg{width:20px;height:20px;stroke:var(--yellow-mark);fill:none;stroke-width:2;stroke-linecap:round}
+.alert.ok{border-color:var(--good)}
+.sec-h{display:flex;justify-content:space-between;align-items:baseline}
+.sec-h h2{font-size:17px}
+.link{background:none;border:0;color:var(--blue);font-size:13.5px;padding:8px 0;font-weight:600}
+.plan .wall{fill:var(--card);stroke:var(--text);stroke-width:2}
+.plan .win{stroke:var(--yellow);stroke-width:3}
+.plan .gap{stroke:var(--card);stroke-width:3}
+.plan .arc{fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:2 2}
+.plan .dim{stroke:var(--text);stroke-width:1;fill:none}
+.plan text{font-family:"Alexandria",sans-serif;font-weight:600;fill:var(--text)}
+.plan .lab{fill:var(--card)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stats div{background:var(--soft);border-radius:10px;padding:8px 10px}
+.stats small{display:block;font-size:11.5px;color:var(--muted)}
+.stats b{font-weight:600}
+.item{background:var(--card);border-radius:14px;padding:12px}
+.item .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.item .q{font-size:12.5px;color:var(--muted)}
+.item .prod{display:flex;align-items:center;gap:10px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.sw{width:40px;height:40px;flex:none;border-radius:8px;background-color:#DADFE7;background-image:linear-gradient(90deg,rgba(255,255,255,.9) 1.5px,transparent 1.5px),linear-gradient(rgba(255,255,255,.9) 1.5px,transparent 1.5px);background-size:13px 20px}
+.tier{font-size:11px;padding:2px 7px;border-radius:5px;background:var(--soft);margin-inline-start:6px}
+.tag{font-size:12px;font-weight:600;padding:4px 9px;border-radius:6px;white-space:nowrap}
+.tag.ok{background:var(--good-bg);color:var(--good)}
+.tag.wait{background:var(--soft);color:var(--muted)}
+.good{color:var(--good)} .bad{color:var(--bad)}
+
+/* steppers & chips */
+.stepper{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:14px;padding:6px}
+.stepper span.l{flex:1;padding-right:8px;font-weight:500}
+.stepper button{width:44px;height:44px;border-radius:10px;border:0;background:var(--soft);font-size:22px}
+.stepper output{min-width:70px;text-align:center;font-family:"Alexandria",sans-serif;font-weight:700;font-size:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:13.5px}
+.chip[aria-pressed="true"]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.types{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.type{text-align:right;padding:14px;border-radius:16px;border:1px solid var(--line);background:var(--card);min-height:112px}
+.type[aria-pressed="true"]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.type svg{display:block}
+.type svg *{stroke:currentColor}
+.type svg .y{stroke:var(--yellow)}
+.type b{display:block;margin-top:8px}
+.type small{display:block;font-size:12px;opacity:.8}
+.input{width:100%;height:50px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:15px}
+.steps{display:flex;gap:6px}
+.steps i{width:28px;height:5px;border-radius:3px;background:var(--line)}
+.steps i.on{background:var(--blue)}
+.dock{position:sticky;bottom:0;background:var(--hero);color:#fff;border-radius:24px 24px 0 0;padding:14px 18px calc(18px + env(safe-area-inset-bottom,0px));margin-top:14px}
+
+/* budget */
+.money{font-family:"Alexandria",sans-serif;font-weight:900;font-size:46px;letter-spacing:-1px;color:var(--yellow);line-height:1.1}
+.quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px}
+.quick button{height:44px;border-radius:12px;background:transparent;color:#fff;border:1px solid var(--hero-line);font-size:13.5px}
+.quick button[aria-pressed="true"]{background:var(--yellow);color:var(--yellow-ink);border:0;font-weight:700}
+.col{position:relative;width:64px;height:170px;flex:none;background:var(--soft);border-radius:10px;overflow:hidden}
+.col .f{position:absolute;bottom:0;left:0;right:0;background:var(--blue);transition:height .3s}
+.col .c{position:absolute;left:-2px;right:-2px;border-top:3px dashed #E0A800;transition:bottom .3s}
+.switch{width:50px;height:30px;border-radius:15px;flex:none;position:relative;background:var(--line)}
+.switch::after{content:"";position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:12px;background:#fff;transition:right .2s}
+[aria-pressed="true"] .switch{background:var(--blue)}
+[aria-pressed="true"] .switch::after{right:23px}
+
+/* estimate */
+.est-wrap{overflow-x:auto;border-radius:14px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:620px;font-size:12.5px}
+th,td{padding:8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+th{background:var(--soft);font-weight:600;font-size:12px}
+td.r,th.r{text-align:left}
+tr.g td{font-family:"Alexandria",sans-serif;font-weight:700;font-size:13.5px;background:var(--ground)}
+tr.s td{font-weight:600}
+.sum div{display:flex;justify-content:space-between;padding:3px 0}
+.sum .grand{font-family:"Alexandria",sans-serif;font-weight:800;font-size:19px;border-top:2px solid var(--text);margin-top:6px;padding-top:8px}
+.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.compare div{border-radius:10px;padding:8px 10px;background:var(--soft)}
+.compare div.k{background:var(--hero);color:#fff}
+.compare small{display:block;font-size:11.5px;opacity:.75}
+.compare b{font-family:"Alexandria",sans-serif;font-weight:600}
+
+/* nav */
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:20;display:flex;justify-content:center;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav.tabs .in{display:flex;width:100%;max-width:480px;padding:8px 6px 10px}
+nav.tabs button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;color:var(--muted);min-height:48px}
+nav.tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+nav.tabs button[aria-current="page"]{color:var(--text);font-weight:700}
+nav.tabs button[aria-current="page"] svg{stroke:var(--blue);stroke-width:2.2}
+
+/* sheet */
+.scrim{position:fixed;inset:0;background:rgba(5,10,24,.55);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:480px;max-height:92vh;overflow:auto;background:var(--ground);border-radius:24px 24px 0 0}
+.sheet .head{background:var(--hero);color:#fff;padding:18px 18px 20px}
+.opt{display:flex;gap:12px;align-items:center;width:100%;padding:12px;border-radius:16px;background:var(--card);border:0;box-shadow:inset 0 0 0 1px var(--line);text-align:right;margin-top:10px}
+.opt[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--blue)}
+.opt .sw{width:54px;height:54px;border-radius:10px}
+.toast{position:fixed;bottom:calc(92px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--strong);color:var(--strong-text);padding:10px 16px;border-radius:10px;z-index:60;font-size:14px;max-width:90%;text-align:center}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{
+  body{background:#fff;color:#000}
+  nav.tabs,.no-print,.toast{display:none!important}
+  .app{padding:0;max-width:none}
+  table{min-width:0}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<nav class="tabs" id="nav" aria-label="التنقل الرئيسي"><div class="in" id="tabs"></div></nav>
+<div id="layer"></div>
+<script>
+/* ==========================================================================
+   سقف — نموذج تجريبي شغال (Prototype)
+   كل الأسعار وأسماء الموردين افتراضية للتوضيح.
+   محرك الحساب: الكمية الصافية ← الهالك ← التقريب لوحدة البيع ← خامات + مصنعية
+   ========================================================================== */
+const TIERS=['eco','mid','lux'], TIER_NAME={eco:'اقتصادي',mid:'متوسط',lux:'فاخر'};
+const SUPPLIERS={
+  s1:{name:'معرض السلام للسيراميك',area:'سموحة'},
+  s2:{name:'الأمانة للأدوات الصحية',area:'محرم بك'},
+  s3:{name:'كهرباء النور',area:'العطارين'},
+  s4:{name:'دهانات الثغر',area:'سيدي بشر'},
+  s5:{name:'مؤسسة البنّا لمواد البناء',area:'المنشية'}};
+const CATALOG={
+  plaster:{name:'محارة حوائط وأسقف',unit:'م²',labor:90,group:'محارة ودهانات',options:[
+    {tier:'eco',name:'محارة أسمنتية تقليدية',sup:'s5',price:95,date:'2026-11-01'},
+    {tier:'mid',name:'محارة ببؤج وأوتار',sup:'s5',price:120,date:'2026-11-01'},
+    {tier:'lux',name:'محارة بؤج وأوتار + شبك فايبر',sup:'s5',price:150,date:'2026-11-01'}]},
+  floorTile:{name:'أرضيات',unit:'م²',labor:120,waste:.10,pack:1.44,packName:'كرتونة',group:'أرضيات وتكسيات',options:[
+    {tier:'eco',name:'بورسلين 60×60 مطفي',sup:'s1',price:380,date:'2026-11-03',sw:['#E4E1DA','20px 20px']},
+    {tier:'mid',name:'بورسلين 60×120 لامع',sup:'s1',price:620,date:'2026-11-03',sw:['#DADFE7','20px 40px']},
+    {tier:'lux',name:'بورسلين مستورد 120×120',sup:'s1',price:1250,date:'2026-11-03',sw:['#EEF0F2','40px 40px']}]},
+  bathFloor:{name:'أرضيات مانعة للانزلاق',unit:'م²',labor:130,waste:.12,pack:1.44,packName:'كرتونة',group:'أرضيات وتكسيات',options:[
+    {tier:'eco',name:'سيراميك 40×40 مانع انزلاق',sup:'s1',price:220,date:'2026-11-03',sw:['#D9DCD8','13px 13px']},
+    {tier:'mid',name:'بورسلين مطفي 60×60',sup:'s1',price:420,date:'2026-11-03',sw:['#CFD5DE','20px 20px']},
+    {tier:'lux',name:'بورسلين حجري 60×120',sup:'s1',price:900,date:'2026-11-03',sw:['#C9C6BF','20px 40px']}]},
+  skirting:{name:'وزرة',unit:'م ط',labor:25,waste:.05,group:'أرضيات وتكسيات',options:[
+    {tier:'eco',name:'وزرة سيراميك 8 سم',sup:'s1',price:55,date:'2026-11-03'},
+    {tier:'mid',name:'وزرة بورسلين 10 سم',sup:'s1',price:95,date:'2026-11-03'},
+    {tier:'lux',name:'وزرة رخام 10 سم',sup:'s1',price:210,date:'2026-11-03'}]},
+  wallTile:{name:'تكسية حوائط',unit:'م²',labor:150,waste:.12,pack:1.44,packName:'كرتونة',group:'أرضيات وتكسيات',options:[
+    {tier:'eco',name:'سيراميك حوائط 30×60',sup:'s1',price:290,date:'2026-11-03',sw:['#E4E1DA','10px 20px']},
+    {tier:'mid',name:'بورسلين حوائط 30×90',sup:'s1',price:480,date:'2026-11-03',sw:['#DADFE7','13px 30px']},
+    {tier:'lux',name:'بورسلين رخامي 60×120',sup:'s1',price:980,date:'2026-11-03',sw:['#EEF0F2','26px 52px']}]},
+  wallPaint:{name:'دهان حوائط',unit:'م²',labor:45,group:'محارة ودهانات',options:[
+    {tier:'eco',name:'معجون + بلاستيك وشّين',sup:'s4',price:85,date:'2026-10-28'},
+    {tier:'mid',name:'معجون 3 سكاكين + بلاستيك مطفي',sup:'s4',price:135,date:'2026-10-28'},
+    {tier:'lux',name:'معجون + دهان ديكوري',sup:'s4',price:260,date:'2026-10-28'}]},
+  ceiling:{name:'الأسقف',unit:'م²',labor:40,group:'محارة ودهانات',options:[
+    {tier:'eco',name:'دهان سقف بلاستيك',sup:'s4',price:70,date:'2026-10-28'},
+    {tier:'mid',name:'دهان + كرانيش جبس',sup:'s4',price:140,date:'2026-10-28'},
+    {tier:'lux',name:'سقف معلق جبس بورد',sup:'s5',price:480,date:'2026-11-01'}]},
+  elecPoint:{name:'نقاط كهرباء',unit:'نقطة',labor:150,group:'كهرباء',options:[
+    {tier:'eco',name:'تأسيس + مفاتيح محلية',sup:'s3',price:380,date:'2026-11-05'},
+    {tier:'mid',name:'تأسيس + مفاتيح متوسطة',sup:'s3',price:560,date:'2026-11-05'},
+    {tier:'lux',name:'تأسيس + مفاتيح مستوردة',sup:'s3',price:950,date:'2026-11-05'}]},
+  waterproof:{name:'عزل مائي',unit:'م²',labor:60,group:'سباكة وصحي',options:[
+    {tier:'eco',name:'عزل أسمنتي وجهين',sup:'s5',price:160,date:'2026-11-01'},
+    {tier:'mid',name:'عزل أسمنتي + شريط زوايا',sup:'s5',price:210,date:'2026-11-01'},
+    {tier:'lux',name:'عزل بولي يوريثان',sup:'s5',price:340,date:'2026-11-01'}]},
+  plumbPoint:{name:'نقاط سباكة',unit:'نقطة',labor:250,group:'سباكة وصحي',options:[
+    {tier:'eco',name:'مواسير PPR محلي',sup:'s2',price:650,date:'2026-11-04'},
+    {tier:'mid',name:'مواسير PPR مستورد',sup:'s2',price:900,date:'2026-11-04'},
+    {tier:'lux',name:'PPR + محابس مستوردة',sup:'s2',price:1400,date:'2026-11-04'}]},
+  toilet:{name:'قاعدة حمام',unit:'عدد',labor:400,group:'سباكة وصحي',options:[
+    {tier:'eco',name:'قاعدة أرضية عادية',sup:'s2',price:3200,date:'2026-11-04'},
+    {tier:'mid',name:'قاعدة أرضية سوفت كلوز',sup:'s2',price:6800,date:'2026-11-04'},
+    {tier:'lux',name:'قاعدة معلقة + صندوق دفن',sup:'s2',price:16000,date:'2026-11-04'}]},
+  basin:{name:'حوض وخلاط',unit:'طقم',labor:300,group:'سباكة وصحي',options:[
+    {tier:'eco',name:'حوض بقاعدة + خلاط',sup:'s2',price:2800,date:'2026-11-04'},
+    {tier:'mid',name:'حوض بوحدة خشب + خلاط',sup:'s2',price:7500,date:'2026-11-04'},
+    {tier:'lux',name:'حوض رخام + خلاط حائط',sup:'s2',price:18000,date:'2026-11-04'}]},
+  shower:{name:'منطقة الدش',unit:'طقم',labor:350,group:'سباكة وصحي',options:[
+    {tier:'eco',name:'خلاط دش خارجي',sup:'s2',price:1900,date:'2026-11-04'},
+    {tier:'mid',name:'خلاط دفن + دش مطري',sup:'s2',price:5200,date:'2026-11-04'},
+    {tier:'lux',name:'كابينة زجاج + خلاط دفن',sup:'s2',price:21000,date:'2026-11-04'}]}
+};
+const TYPES={
+  reception:{name:'ريسبشن',hint:'أرضيات، دهانات، إنارة',g:'M8 24h12v-6H8z M26 12h10v12H26z',def:'الريسبشن'},
+  bedroom:{name:'غرفة نوم',hint:'أرضيات، دهانات، وزرة',g:'M8 10h16v14H8z M8 14h16',def:'غرفة نوم'},
+  bath:{name:'حمام',hint:'عزل، تكسية، صحي',g:'M7 8h10v10H7z M26 18h8v8h-8z',def:'حمام'},
+  kitchen:{name:'مطبخ',hint:'تكسية، سباكة، برايز',g:'M4 10h12v20',def:'المطبخ'},
+  corridor:{name:'طرقة',hint:'أرضيات، دهانات',g:'M6 17h32',def:'الطرقة'},
+  balcony:{name:'بلكونة',hint:'أرضيات، إنارة',g:'M6 24h32 M12 24v-6 M20 24v-6 M28 24v-6',def:'البلكونة'}};
+
+const SEED=()=>({started:false,
+  project:{name:'شقة سموحة',floor:'الدور الخامس',height:3,status:'brick',level:'mid',budget:250000,reserve:true},
+  spaces:[
+    {id:'a1',type:'reception',name:'الريسبشن',L:6.5,W:4.5,doors:1,windows:2,sel:{},keep:false},
+    {id:'a2',type:'bedroom',name:'غرفة النوم الرئيسية',L:4,W:3.5,doors:1,windows:1,sel:{},keep:false},
+    {id:'a3',type:'bedroom',name:'غرفة الأطفال',L:3.6,W:3.2,doors:1,windows:1,sel:{},keep:false},
+    {id:'a4',type:'bath',name:'الحمام',L:2.4,W:1.8,doors:1,windows:1,sel:{},keep:true},
+    {id:'a5',type:'kitchen',name:'المطبخ',L:3.2,W:2.6,doors:1,windows:1,sel:{},keep:true},
+    {id:'a6',type:'corridor',name:'الطرقة',L:4,W:1.2,doors:0,windows:0,sel:{},keep:false},
+    {id:'a7',type:'balcony',name:'البلكونة',L:3,W:1.2,doors:1,windows:0,sel:{},keep:false}],
+  quotes:{}});
+const KEY='saqf-proto-v2';
+let S; try{S=JSON.parse(localStorage.getItem(KEY))||SEED();}catch(e){S=SEED();}
+let UI={tab:'home',screen:null,open:null,sheet:null,form:null};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+
+/* helpers */
+const f=n=>Math.round(n).toLocaleString('en-US');
+const f2=n=>(Math.round(n*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const N=x=>`<span class="n">${x}</span>`;
+const dateAr=d=>new Date(d).toLocaleDateString('ar-EG',{day:'numeric',month:'long'});
+const ICON={
+  back:'<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>',
+  close:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  edit:'<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
+  down:'<svg viewBox="0 0 24 24"><path d="M3 7h18"/><path d="M12 11v9"/><path d="M8 16l4 4 4-4"/></svg>',
+  check:'<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>'};
+
+/* ---------- engine ---------- */
+function geometry(sp){
+  const H=S.project.height,A=sp.L*sp.W,P=2*(sp.L+sp.W),doorA=sp.doors*.9*2.1,
+        winA=sp.type==='bath'?sp.windows*.36:sp.windows*1.8;
+  return {H,A,P,doorA,winA,wallsNet:Math.max(0,P*H-doorA-winA)};
+}
+function itemsFor(sp){
+  const g=geometry(sp),brick=S.project.status==='brick',out=[];
+  const add=(key,net,basis)=>{if(net>0)out.push({key,net,basis});};
+  const plaster=()=>brick&&add('plaster',g.wallsNet+g.A,'حوائط صافية بعد الفتحات + السقف');
+  switch(sp.type){
+    case 'reception':case 'bedroom':case 'corridor':{
+      plaster();add('floorTile',g.A,'الطول × العرض');
+      add('skirting',g.P-sp.doors*.9,'المحيط − عرض الأبواب');
+      add('wallPaint',g.wallsNet,'المحيط × الارتفاع − الفتحات');
+      add('ceiling',g.A,'مساحة السقف');
+      add('elecPoint',sp.type==='reception'?Math.ceil(g.A/4)+4:sp.type==='bedroom'?Math.ceil(g.A/4)+3:3,'إنارة + مفاتيح + برايز');break;}
+    case 'bath':{
+      const th=Math.min(2.6,g.H);plaster();
+      add('waterproof',g.A+g.P*.3,'الأرضية + 30 سم على الحوائط');
+      add('bathFloor',g.A,'الطول × العرض');
+      add('wallTile',Math.max(0,g.P*th-g.doorA-g.winA),`المحيط × ${th} م − الفتحات`);
+      add('ceiling',g.A,'مساحة السقف');add('elecPoint',3,'إنارة + مفتاح + سخان');
+      add('plumbPoint',4,'قاعدة + حوض + دش + صفاية');
+      add('toilet',1,'طقم');add('basin',1,'طقم');add('shower',1,'طقم');break;}
+    case 'kitchen':{
+      const bs=g.P*.5*.9;plaster();add('floorTile',g.A,'الطول × العرض');
+      add('wallTile',bs,'نصف المحيط دواليب × 90 سم');
+      add('wallPaint',Math.max(0,g.wallsNet-bs),'الحوائط الصافية − التكسية');
+      add('ceiling',g.A,'مساحة السقف');add('elecPoint',Math.ceil(g.A/2)+3,'إنارة + برايز أجهزة');
+      add('plumbPoint',3,'حوض + غسالة أطباق + صرف');break;}
+    case 'balcony':{add('floorTile',g.A,'الطول × العرض');add('elecPoint',2,'إنارة + بريزة');break;}
+  }
+  return out;
+}
+const optionFor=(sp,key)=>CATALOG[key].options.find(o=>o.tier===sp.sel[key])||CATALOG[key].options[TIERS.indexOf(S.project.level)];
+function priceItem(sp,it,tier){
+  const cat=CATALOG[it.key],opt=tier?cat.options.find(o=>o.tier===tier):optionFor(sp,it.key);
+  let purchase=it.net,packs=null;
+  if(cat.waste)purchase*=1+cat.waste;
+  if(cat.pack){packs=Math.ceil(purchase/cat.pack);purchase=packs*cat.pack;}
+  if(['نقطة','عدد','طقم'].includes(cat.unit))purchase=Math.ceil(purchase);
+  const material=purchase*opt.price,labor=it.net*cat.labor;
+  return {...it,cat,opt,purchase,packs,material,labor,total:material+labor};
+}
+const lines=sp=>itemsFor(sp).map(it=>priceItem(sp,it));
+const spaceTotal=sp=>lines(sp).reduce((s,l)=>s+l.total,0);
+function totals(){
+  let material=0,labor=0;const bySup={};
+  S.spaces.forEach(sp=>lines(sp).forEach(l=>{material+=l.material;labor+=l.labor;
+    const b=bySup[l.opt.sup]||(bySup[l.opt.sup]={items:0,material:0});b.items++;b.material+=l.material;}));
+  let quoteAdj=0;
+  Object.entries(S.quotes).forEach(([k,q])=>{if(q.status==='ok'&&bySup[k])quoteAdj+=q.offer-bySup[k].material;});
+  const transport=material*.02;
+  return {material,labor,transport,quoteAdj,bySup,total:material+labor+transport+quoteAdj};
+}
+const usable=()=>S.project.budget*(S.project.reserve?.95:1);
+function savings(){
+  const out=[];
+  S.spaces.filter(sp=>!sp.keep).forEach(sp=>itemsFor(sp).forEach(it=>{
+    const cur=priceItem(sp,it),ti=TIERS.indexOf(cur.opt.tier);
+    if(ti>0){const lo=priceItem(sp,it,TIERS[ti-1]);out.push({sp,key:it.key,to:TIERS[ti-1],save:cur.total-lo.total,from:cur.opt.name,toName:lo.opt.name});}
+  }));
+  return out.sort((a,b)=>b.save-a.save).slice(0,5);
+}
+
+/* ---------- drawing ---------- */
+function plan(sp,w,h,dims){
+  const pad=dims?34:8,s=Math.min((w-pad*2)/sp.L,(h-pad*2)/sp.W),rw=sp.L*s,rh=sp.W*s,x=(w-rw)/2-(dims?8:0),y=(h-rh)/2+(dims?8:0);
+  const sw=dims?5:2;let p=`<rect class="wall" x="${x}" y="${y}" width="${rw}" height="${rh}" style="stroke-width:${sw}"/>`;
+  for(let i=0;i<sp.windows;i++){const len=Math.min(1.5*s,rw/(sp.windows+1)*.8),cx=x+rw*(i+1)/(sp.windows+1);
+    p+=`<line class="win" x1="${cx-len/2}" y1="${y}" x2="${cx+len/2}" y2="${y}" style="stroke-width:${dims?7:3}"/>`;}
+  for(let i=0;i<sp.doors;i++){const r=Math.min(.9*s,rw*.28),dx=x+(dims?12:4)+i*(r+10);
+    p+=`<line class="gap" x1="${dx}" y1="${y+rh}" x2="${dx+r}" y2="${y+rh}" style="stroke-width:${dims?7:3}"/>`;
+    if(dims)p+=`<path class="arc" d="M${dx+r} ${y+rh}V${y+rh-r}A${r} ${r} 0 0 0 ${dx} ${y+rh}"/>`;}
+  if(dims){const ty=y-16,sx=x+rw+18;
+    p+=`<path class="dim" d="M${x} ${ty}H${x+rw}M${x} ${ty-6}V${ty+6}M${x+rw} ${ty-6}V${ty+6}"/>
+      <rect class="lab" x="${x+rw/2-22}" y="${ty-9}" width="44" height="17"/><text x="${x+rw/2}" y="${ty+4}" text-anchor="middle" font-size="12">${f2(sp.L)}</text>
+      <path class="dim" d="M${sx} ${y}V${y+rh}M${sx-6} ${y}H${sx+6}M${sx-6} ${y+rh}H${sx+6}"/>
+      <rect class="lab" x="${sx-18}" y="${y+rh/2-9}" width="36" height="17"/><text x="${sx}" y="${y+rh/2+4}" text-anchor="middle" font-size="12">${f2(sp.W)}</text>`;}
+  return `<svg class="plan" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" ${dims?`role="img" aria-label="مسقط ${esc(sp.name)} ${sp.L} في ${sp.W} متر"`:'aria-hidden="true"'} style="max-width:100%;display:block">${p}</svg>`;
+}
+const RAMP=['#2446F0','#4563F4','#6680F7','#879CF9','#A7B6FB','#C3CEFC','#DCE3FE','#EEF1FF'];
+function gauge(total,cap,parts){
+  const scale=Math.max(total,cap)*1.08;
+  return `<div class="gauge"><div class="mark" style="right:${(cap/scale*100).toFixed(1)}%"><span>السقف ${f(cap)}</span></div>
+  <div class="track" role="img" aria-label="التكلفة ${f(total)} مقابل سقف ${f(cap)}">${parts.map(p=>`<span style="width:${(p.v/scale*100).toFixed(2)}%;background:${p.c}"></span>`).join('')}</div></div>`;
+}
+
+/* ---------- screens ---------- */
+function vSplash(){
+  return `<div class="splash grid-bg on-hero">
+  <div class="bar"><div style="display:flex;align-items:center;gap:10px">${logo()}<b class="d" style="font-size:18px">سقف</b></div><span style="font-size:13px;color:var(--hero-muted)">الإسكندرية</span></div>
+  <div style="flex:1;display:flex;flex-direction:column;justify-content:center;padding:30px 0">
+    <div class="ceil"><i></i><b></b><i></i></div>
+    <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--yellow);margin:4px 0"><span>ميزانيتك</span><span class="n">250,000 EGP</span></div>
+    <h1>سقف</h1>
+    <div style="display:flex;align-items:flex-end;gap:6px;height:64px;margin-top:18px" aria-hidden="true">
+      <span style="flex:3;height:58px;background:#2446F0"></span><span style="flex:2;height:46px;background:#4A66F5"></span><span style="flex:1.6;height:38px;background:#7189F8"></span><span style="flex:1.2;height:28px;background:#9CAEFB"></span><span style="flex:.8;height:20px;background:#C6D0FD"></span></div>
+    <p class="d" style="font-weight:700;font-size:26px;line-height:1.35;margin:28px 0 10px">شطّب شقتك تحت سقف ميزانيتك.</p>
+    <p style="margin:0;color:#C3CBDD;max-width:330px">دخّل أبعاد شقتك، اختار خاماتك من موردين الإسكندرية، واعرف هتدفع كام بالظبط قبل ما تشتري حاجة.</p>
+  </div>
+  <div class="stack"><button class="btn y" data-a="start">ابدأ حصر شقتك</button><button class="btn o" data-a="start">جرّب بشقة تجريبية</button></div></div>`;
+}
+const logo=()=>`<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="1" width="32" height="32" rx="8" fill="none" stroke="#fff" stroke-width="2"/><line x1="7" y1="11" x2="27" y2="11" stroke="#FFC531" stroke-width="3" stroke-linecap="round"/><rect x="9" y="17" width="4" height="10" fill="#fff"/><rect x="15" y="14" width="4" height="13" fill="#fff"/><rect x="21" y="19" width="4" height="8" fill="#fff"/></svg>`;
+
+function vHome(){
+  const t=totals(),cap=usable(),diff=t.total-cap,area=S.spaces.reduce((s,x)=>s+x.L*x.W,0);
+  const sorted=S.spaces.map(sp=>({sp,v:spaceTotal(sp)})).sort((a,b)=>b.v-a.v);
+  const parts=sorted.map((x,i)=>({v:x.v,c:RAMP[Math.min(i,RAMP.length-1)]}));parts.push({v:t.transport+t.quoteAdj,c:'#FFFFFF'});
+  const sv=savings(),svSum=sv.slice(0,3).reduce((s,x)=>s+x.save,0);
+  return `<div class="pad stack" style="padding-top:22px">
+  <div class="bar"><div><div class="muted" style="font-size:13px">${esc(S.project.floor)} · ${N(f2(area))} م² · ${S.project.status==='brick'?'طوب أحمر':'محارة جاهزة'}</div><h1 style="font-size:22px">${esc(S.project.name)}</h1></div>
+    <button class="icon-btn" data-a="tab" data-v="project" aria-label="إعدادات الشقة">${ICON.edit}</button></div>
+  <section class="hero">
+    <div class="bar"><span class="lbl">التكلفة التقديرية للشقة</span><button class="link" style="color:var(--yellow)" data-a="tab" data-v="budget">عدّل السقف</button></div>
+    <div><span class="big n">${f(t.total)}</span> <span style="color:var(--hero-muted)">ج.م</span></div>
+    ${gauge(t.total,cap,parts)}
+    <div class="legend">${sorted.slice(0,4).map((x,i)=>`<span><i style="background:${RAMP[i]}"></i>${esc(x.sp.name)}</span>`).join('')}<span><i style="background:#fff"></i>نقل</span></div>
+  </section>
+  ${diff>0?`<button class="alert" data-a="tab" data-v="budget"><span class="ic">${ICON.down}</span><span style="flex:1"><b style="display:block">فوق السقف بـ ${N(f(diff))} ج.م</b><small class="muted">${sv.length?`لقينا ${Math.min(3,sv.length)} بدائل توفّر ${N(f(svSum))}`:'افتح قفل حيز في الميزانية عشان نقترح بدائل'}</small></span></button>`
+   :`<div class="alert ok"><span class="ic" style="background:var(--good-bg)">${ICON.check.replace('<svg','<svg style="stroke:var(--good)"')}</span><span style="flex:1"><b style="display:block">تحت السقف بـ ${N(f(-diff))} ج.م</b><small class="muted">${S.project.reserve?'ومعاك احتياطي 5٪ للمفاجآت':'فكّر تسيب احتياطي للمفاجآت'}</small></span></div>`}
+  <div class="sec-h"><h2>الأحياز</h2><button class="link" data-a="add">+ أضف حيز</button></div>
+  <div class="stack" style="gap:8px">${S.spaces.map(sp=>`
+    <button class="row-link" data-a="open" data-id="${sp.id}">${plan(sp,56,44,false)}
+      <span class="t"><b>${esc(sp.name)}</b><small>${N(sp.L+' × '+sp.W)} م · ${N(f2(sp.L*sp.W))} م²${sp.keep?' · محمي':''}</small></span>
+      <span class="v n">${f(spaceTotal(sp))}</span></button>`).join('')}</div></div>`;
+}
+
+function vRoom(sp){
+  const g=geometry(sp),ls=lines(sp),tot=ls.reduce((s,l)=>s+l.total,0);
+  const tileArea=ls.find(l=>l.key==='wallTile');
+  return `<div style="background:var(--card);padding:18px 18px 14px;border-bottom:1px solid var(--line)">
+    <div class="bar"><button class="icon-btn" data-a="home" aria-label="رجوع للشقة">${ICON.back}</button>
+      <div style="text-align:center"><h1 style="font-size:20px">${esc(sp.name)}</h1><div class="muted" style="font-size:12.5px">${TYPES[sp.type].name} · ${ls.length} بند</div></div>
+      <button class="icon-btn" data-a="editDims" aria-label="تعديل الأبعاد">${ICON.edit}</button></div>
+    <div style="margin-top:8px">${plan(sp,354,190,true)}</div>
+    <div class="stats" style="margin-top:8px"><div><small>أرضية</small><b class="n">${f2(g.A)} م²</b></div>
+      <div><small>${tileArea?'تكسية حوائط':'حوائط صافي'}</small><b class="n">${f2(tileArea?tileArea.net:g.wallsNet)} م²</b></div>
+      <div><small>ارتفاع السقف</small><b class="n">${f2(g.H)} م</b></div></div></div>
+  <div class="pad stack" style="gap:8px">
+    <div class="sec-h"><h2 style="font-size:16px">البنود والخامات</h2><b class="d n">${f(tot)} ج.م</b></div>
+    ${ls.map(l=>`<div class="item"><div class="top"><b>${l.cat.name}</b><b class="n">${f(l.total)}</b></div>
+      <div class="q">${N(f2(l.net))} ${l.cat.unit}${l.cat.waste?` + هالك ${Math.round(l.cat.waste*100)}٪`:''}${l.packs?` = ${N(l.packs)} ${l.cat.packName}`:''} · ${l.basis}</div>
+      <div class="prod">${l.opt.sw?`<span class="sw" style="background-color:${l.opt.sw[0]};background-size:${l.opt.sw[1]}"></span>`:''}
+        <span style="flex:1;font-size:13.5px">${l.opt.name}<span class="tier">${TIER_NAME[l.opt.tier]}</span><small class="muted" style="display:block;font-size:12px">${SUPPLIERS[l.opt.sup].name} · ${N(f(l.opt.price))} ج.م/${l.cat.unit} · سعر ${dateAr(l.opt.date)}</small></span>
+        <button class="btn b sm" data-a="swap" data-k="${l.key}">غيّر</button></div></div>`).join('')}
+    <button class="btn o" style="color:var(--bad);border-color:var(--bad);margin-top:6px" data-a="del">احذف الحيز ده</button></div>`;
+}
+
+function vAdd(){
+  const F=UI.form;
+  if(F.step===1)return `<div class="pad stack" style="padding-top:22px">
+    <div class="bar"><button class="icon-btn" data-a="home" aria-label="إلغاء">${ICON.close}</button><div class="steps" aria-label="الخطوة 1 من 2"><i class="on"></i><i></i></div><span style="width:44px"></span></div>
+    <div><h1 style="font-size:26px">إيه نوع الحيز؟</h1><p class="muted" style="margin:4px 0 0;font-size:14px">النوع بيحدد البنود اللي هنحسبها: الحمام فيه عزل وسباكة، والغرف فيها دهانات ووزرة.</p></div>
+    <div class="types">${Object.entries(TYPES).map(([k,t])=>`<button class="type" data-a="ftype" data-v="${k}" aria-pressed="${F.type===k}">
+      <svg width="44" height="34" viewBox="0 0 44 34" aria-hidden="true" fill="none" stroke-width="2"><rect x="2" y="3" width="40" height="28"/><line class="y" x1="14" y1="3" x2="30" y2="3" stroke-width="3"/><path d="${t.g}" stroke-width="1.5"/></svg>
+      <b>${t.name}</b><small>${t.hint}</small></button>`).join('')}</div>
+    <div><label for="fname" class="muted" style="display:block;font-size:13px;margin-bottom:6px">اسم الحيز</label><input class="input" id="fname" data-ff="name" value="${esc(F.name)}"></div>
+    <button class="btn b" data-a="step2">التالي: الأبعاد</button></div>`;
+  return vDims();
+}
+function vDims(){
+  const F=UI.form,sp={...F,name:F.name||'الحيز'},g=geometry(sp);
+  const fake={...sp,sel:{}};const est=spaceTotal(fake);
+  const base=totals().total-(F.editId?spaceTotal(S.spaces.find(s=>s.id===F.editId)):0),after=base+est,cap=usable();
+  const row=(k,l,v)=>`<div class="stepper"><span class="l">${l}</span><button data-a="dec" data-k="${k}" aria-label="قلّل ${l}">−</button><output class="n">${v}</output><button data-a="inc" data-k="${k}" aria-label="زوّد ${l}">+</button></div>`;
+  return `<div style="background:var(--card);padding:18px 18px 10px;border-bottom:1px solid var(--line)">
+    <div class="bar"><button class="icon-btn" data-a="${F.editId?'backRoom':'step1'}" aria-label="رجوع">${ICON.back}</button>
+      ${F.editId?'<span class="muted" style="font-size:13px">تعديل الأبعاد</span>':'<div class="steps" aria-label="الخطوة 2 من 2"><i class="on"></i><i class="on"></i></div>'}<span style="width:44px"></span></div>
+    <h1 style="font-size:22px;margin-top:8px">${esc(sp.name)}</h1><div class="muted" style="font-size:13px">المقاسات الداخلية من الحيطة للحيطة، بالمتر.</div>
+    <div style="margin-top:6px">${plan(sp,354,200,true)}</div></div>
+  <div class="pad stack" style="gap:8px">
+    ${row('L','الطول',f2(F.L)+' m')}${row('W','العرض',f2(F.W)+' m')}${row('doors','أبواب',F.doors)}${row('windows','شبابيك',F.windows)}
+    <div class="stats"><div><small>أرضية</small><b class="n">${f2(g.A)} m²</b></div><div><small>محيط</small><b class="n">${f2(g.P)} m</b></div><div><small>حوائط صافي</small><b class="n">${f2(g.wallsNet)} m²</b></div></div>
+    <p class="muted" style="font-size:12.5px;margin:0">ارتفاع السقف ${N(f2(S.project.height))} م من إعدادات الشقة.</p></div>
+  <div class="dock"><div class="bar"><span style="font-size:13px;color:var(--hero-muted)">الحيز ده بالمستوى ${TIER_NAME[S.project.level]}</span><b class="d n" style="font-size:22px">${f(est)} ج.م</b></div>
+    <div style="font-size:12.5px;color:var(--yellow)">الشقة هتبقى ${N(f(after))} — ${after>cap?'فوق السقف بـ '+N(f(after-cap)):'تحت السقف بـ '+N(f(cap-after))}</div>
+    <button class="btn y" style="margin-top:12px" data-a="saveSpace">${F.editId?'احفظ الأبعاد':'احفظ واختار الخامات'}</button></div>`;
+}
+
+function vBudget(){
+  const P=S.project,t=totals(),cap=usable(),gap=t.total-cap,max=Math.max(t.total,P.budget)*1.25,sv=savings();
+  const free=S.spaces.filter(s=>!s.keep);
+  return `<div class="grid-bg on-hero" style="color:#fff;padding:22px 18px 20px;border-radius:0 0 26px 26px">
+    <h1 style="font-size:22px">سقف ميزانيتك</h1><div style="font-size:13px;color:#C3CBDD">أقصى مبلغ للتشطيب، من غير الفرش والأجهزة.</div>
+    <div class="bar" style="margin-top:18px"><button class="icon-btn" data-a="bdec" aria-label="قلّل 10,000"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>
+      <div style="text-align:center"><div class="money n">${f(P.budget)}</div><div style="font-size:13px;color:#C3CBDD">جنيه مصري</div></div>
+      <button class="icon-btn" data-a="binc" aria-label="زوّد 10,000"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button></div>
+    <div class="quick">${[200000,250000,300000,400000].map(v=>`<button data-a="bset" data-v="${v}" aria-pressed="${P.budget===v}">${v/1000} ألف</button>`).join('')}</div></div>
+  <div class="pad stack">
+    <section class="card" style="display:flex;gap:16px">
+      <div class="col" role="img" aria-label="التقدير ${f(t.total)} والسقف ${f(cap)}"><div class="f" style="height:${Math.min(100,t.total/max*100).toFixed(1)}%"></div><div class="c" style="bottom:${Math.min(98,cap/max*100).toFixed(1)}%"></div></div>
+      <div style="flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:8px">
+        <div><small class="muted">تقدير الشقة الحالي</small><div class="d n" style="font-weight:700;font-size:20px;display:block;text-align:right">${f(t.total)} ج.م</div></div>
+        <div><small class="muted">${P.reserve?'المتاح بعد الاحتياطي':'المتاح للتشطيب'}</small><div class="d n" style="font-weight:700;font-size:20px;display:block;text-align:right">${f(cap)} ج.م</div></div>
+        <b style="font-size:13px" class="${gap>0?'bad':'good'}">${gap>0?`محتاج توفّر ${N(f(gap))}`:`تمام، فاضلك ${N(f(-gap))} تحت السقف`}</b></div></section>
+    <button class="card" style="display:flex;align-items:center;gap:12px;border:0;text-align:right;width:100%" data-a="reserve" aria-pressed="${P.reserve}">
+      <span style="flex:1"><b style="display:block">سيب 5٪ احتياطي للمفاجآت</b><small class="muted">شروخ، زيادة أسعار، أو بند اتنسى</small></span><span class="switch"></span></button>
+    <div><b>متلمسش دول وأنت بتوفّر</b><div class="muted" style="font-size:12.5px;margin-bottom:8px">البدائل الأرخص هتتقترح في باقي الأحياز بس.</div>
+      <div class="chips">${S.spaces.map(sp=>`<button class="chip" data-a="keep" data-id="${sp.id}" aria-pressed="${sp.keep}">${esc(sp.name)}</button>`).join('')}</div></div>
+    <section class="card"><h2 style="font-size:16px">بدائل توفّر من غير ما تغيّر الشكل العام</h2>
+      ${sv.length?sv.map((s,i)=>`<div class="bar" style="padding:10px 0;border-bottom:1px solid var(--line)"><span style="flex:1;font-size:13.5px">${esc(s.sp.name)}: ${CATALOG[s.key].name}<small class="muted" style="display:block;font-size:12px">${s.from} ← ${s.toName}</small></span>
+        <span style="text-align:left"><b class="good" style="display:block">−${N(f(s.save))}</b><button class="btn o sm" data-a="apply" data-i="${i}">طبّق</button></span></div>`).join('')
+        :`<p class="muted" style="font-size:13.5px">${free.length?'كل البنود في الأحياز المفتوحة على المستوى الاقتصادي بالفعل.':'كل الأحياز محمية. افتح حيز واحد على الأقل عشان نقترح بدائل.'}</p>`}</section></div>`;
+}
+
+function vEstimate(){
+  const t=totals();let rows='';
+  S.spaces.forEach(sp=>{const ls=lines(sp);
+    rows+=`<tr class="g"><td colspan="7">${esc(sp.name)} <span class="muted" style="font-weight:400;font-size:12px">${N(sp.L+' × '+sp.W)} م</span></td></tr>`;
+    ls.forEach(l=>rows+=`<tr><td>${l.cat.name}<br><span class="muted">${l.opt.name}</span></td><td>${l.cat.unit}</td><td class="r n">${f2(l.net)}</td><td class="r n">${f2(l.purchase)}</td><td class="r n">${f(l.opt.price)}</td><td class="r n">${f(l.total)}</td><td>${SUPPLIERS[l.opt.sup].name}<br><span class="muted">${dateAr(l.opt.date)}</span></td></tr>`);
+    rows+=`<tr class="s"><td colspan="5">إجمالي ${esc(sp.name)}</td><td class="r n">${f(ls.reduce((s,l)=>s+l.total,0))}</td><td></td></tr>`;});
+  const Q=Object.entries(S.quotes);
+  return `<div class="pad stack" style="padding-top:22px">
+    <div><h1 style="font-size:26px">المقايسة</h1><p class="muted" style="margin:2px 0 0;font-size:13.5px">${esc(S.project.name)} · ${S.project.status==='brick'?'طوب أحمر':'محارة جاهزة'} · ارتفاع ${N(S.project.height)} م · ${new Date().toLocaleDateString('ar-EG')}</p></div>
+    <div class="est-wrap"><table><thead><tr><th>البند</th><th>الوحدة</th><th class="r">كمية صافية</th><th class="r">كمية شراء</th><th class="r">سعر الوحدة</th><th class="r">الإجمالي</th><th>المورد</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="card sum"><div><span>خامات</span><span class="n">${f(t.material)}</span></div><div><span>مصنعية</span><span class="n">${f(t.labor)}</span></div>
+      <div><span>نقل وتحميل ومخلفات (2٪)</span><span class="n">${f(t.transport)}</span></div>
+      ${t.quoteAdj?`<div><span>فرق العروض المؤكدة</span><span class="n ${t.quoteAdj<0?'good':'bad'}">${t.quoteAdj<0?'−':'+'}${f(Math.abs(t.quoteAdj))}</span></div>`:''}
+      <div class="grand"><span>الإجمالي</span><span class="n">${f(t.total)} ج.م</span></div></div>
+    ${Q.length?`<h2 style="font-size:18px;margin-top:6px">عروض الموردين</h2>${Q.map(([k,q])=>q.status==='ok'?`<section class="card"><div class="bar"><div><b>${SUPPLIERS[k].name}</b><small class="muted" style="display:block">${SUPPLIERS[k].area} · ${N(t.bySup[k]?t.bySup[k].items:0)} بند</small></div><span class="tag ok">عرض مؤكد</span></div>
+      <div class="compare"><div><small>تقدير سقف</small><b class="n">${f(q.est)}</b></div><div class="k"><small>عرض المورد</small><b class="n">${f(q.offer)}</b></div></div>
+      <div class="bar" style="margin-top:8px;font-size:12.5px"><b class="${q.offer<=q.est?'good':'bad'}">${q.offer<=q.est?'أقل':'أعلى'} من التقدير بـ ${N(f(Math.abs(q.offer-q.est)))}</b><span class="muted">صالح ${q.days} أيام</span></div></section>`
+      :`<section class="card bar" style="background:transparent;border:1.5px dashed var(--line)"><div><b>${SUPPLIERS[k].name}</b><small class="muted" style="display:block">${SUPPLIERS[k].area} · مستني الرد</small></div><span class="tag wait">بانتظار الرد</span></section>`).join('')}`:''}
+    <div class="card"><b>الافتراضات والاستثناءات</b><ul class="muted" style="font-size:13px;padding-inline-start:18px;margin:6px 0 0">
+      <li>كمية الشراء = الصافي + الهالك، مقرّبة لأقرب كرتونة كاملة.</li><li>الأبواب 90×210 سم، شبابيك الغرف 150×120، شباك الحمام 60×60، وبتتخصم بالكامل.</li>
+      <li>غير شامل: الأبواب والشبابيك، المطبخ الخشب، التكييفات، الإشراف الهندسي، الضرائب.</li><li>المقايسة تقديرية ولازم مراجعة مهندس قبل التعاقد.</li></ul></div>
+    <div class="quick no-print" style="grid-template-columns:1fr 1fr;margin:0"><button class="btn y" data-a="quote">اطلب عروض أسعار</button><button class="btn o" data-a="print">اطبع المقايسة</button></div></div>`;
+}
+
+function vProject(){
+  const P=S.project,seg=(k,o)=>`<div class="chips">${o.map(([v,l])=>`<button class="chip" data-a="pset" data-k="${k}" data-v="${v}" aria-pressed="${P[k]===v}">${l}</button>`).join('')}</div>`;
+  return `<div class="pad stack" style="padding-top:22px"><h1 style="font-size:26px">إعدادات الشقة</h1>
+    <div><label class="muted" for="pn" style="display:block;font-size:13px;margin-bottom:6px">اسم الشقة</label><input class="input" id="pn" data-pf="name" value="${esc(P.name)}"></div>
+    <div class="stepper"><span class="l">ارتفاع السقف</span><button data-a="hdec" aria-label="قلّل الارتفاع">−</button><output class="n">${f2(P.height)} m</output><button data-a="hinc" aria-label="زوّد الارتفاع">+</button></div>
+    <div><b style="display:block;margin-bottom:8px">حالة الشقة</b>${seg('status',[['brick','طوب أحمر'],['plastered','محارة جاهزة']])}</div>
+    <div><b style="display:block;margin-bottom:8px">مستوى التشطيب الافتراضي</b>${seg('level',[['eco','اقتصادي'],['mid','متوسط'],['lux','فاخر']])}
+      <p class="muted" style="font-size:12.5px;margin:6px 0 0">تغيير المستوى بيرجّع كل البنود للمنتج الافتراضي في المستوى الجديد.</p></div>
+    <p class="card muted" style="font-size:13px;margin:0">الأسعار وأسماء الموردين في النموذج ده افتراضية. في النسخة الحقيقية الأسعار بتيجي من موردين الإسكندرية بتاريخ التحديث ومدة الصلاحية.</p>
+    <button class="btn o" style="color:var(--bad);border-color:var(--bad)" data-a="reset">ارجع للبيانات التجريبية</button></div>`;
+}
+
+/* ---------- sheets ---------- */
+function sheetSwap(){
+  const sp=S.spaces.find(s=>s.id===UI.open),it=itemsFor(sp).find(i=>i.key===UI.sheet.key),cur=priceItem(sp,it),pick=UI.sheet.pick||cur.opt.tier;
+  const sel=priceItem(sp,it,pick),house=totals().total-cur.total+sel.total,cap=usable(),scale=Math.max(house,cap)*1.1;
+  return `<div class="head grid-bg"><div class="bar on-hero"><button class="icon-btn" data-a="closeSheet" aria-label="إغلاق">${ICON.close}</button><span style="font-size:13px;color:var(--hero-muted)">${esc(sp.name)} · ${N(f2(it.net))} ${CATALOG[it.key].unit}</span></div>
+    <h2 style="font-size:23px;margin:14px 0 2px">${CATALOG[it.key].name}</h2><div style="font-size:13.5px;color:#C3CBDD">كل اختيار بيحرّك إجمالي الشقة على طول.</div>
+    <div class="gauge" style="margin-top:28px"><div class="mark" style="right:${(cap/scale*100).toFixed(1)}%"><span>السقف</span></div>
+      <div class="track" style="height:14px;border-radius:7px"><span style="width:${(house/scale*100).toFixed(1)}%;background:${house>cap?'#fff':'var(--yellow)'};border-radius:7px"></span></div></div>
+    <div class="bar" style="margin-top:10px"><b class="d n" style="font-size:28px;font-weight:800">${f(house)} ج.م</b><span style="font-size:13px;color:var(--yellow)">${house>cap?'فوق السقف بـ ':'تحت السقف بـ '}${N(f(Math.abs(house-cap)))}</span></div></div>
+  <div class="pad">${CATALOG[it.key].options.map(o=>{const p=priceItem(sp,it,o.tier),d=p.total-cur.total;
+    return `<button class="opt" data-a="pick" data-v="${o.tier}" aria-pressed="${o.tier===pick}">
+      ${o.sw?`<span class="sw" style="background-color:${o.sw[0]};background-size:${o.sw[1]}"></span>`:''}
+      <span style="flex:1"><span class="bar"><b>${o.name}</b><b class="d n">${f(p.total)}</b></span>
+      <span class="bar" style="font-size:12.5px"><span class="muted">${N(f(o.price))} ج.م/${CATALOG[it.key].unit} · ${SUPPLIERS[o.sup].name}</span><b class="${d<0?'good':d>0?'bad':'muted'}">${d===0?'الحالي':(d>0?'+':'−')+N(f(Math.abs(d)))}</b></span>
+      <small class="muted">${TIER_NAME[o.tier]} · سعر ${dateAr(o.date)}</small></span></button>`;}).join('')}
+    <button class="btn s" style="margin-top:14px" data-a="confirmSwap">اعتمد الاختيار</button></div>`;
+}
+function sheetQuote(){
+  const t=totals();UI.qsel=UI.qsel||Object.keys(t.bySup).filter(k=>!S.quotes[k]);
+  return `<div class="pad"><div class="bar"><h2 style="font-size:20px">اطلب عروض أسعار</h2><button class="icon-btn" data-a="closeSheet" aria-label="إغلاق">${ICON.close}</button></div>
+    <p class="muted" style="font-size:13.5px">كل مورد هيوصله بنوده وكمياته بس، ويرد بعرض مؤكد ومدة صلاحية.</p>
+    ${Object.entries(t.bySup).map(([k,v])=>`<label class="card" style="display:flex;gap:12px;align-items:flex-start;margin-top:8px"><input type="checkbox" data-q="${k}" ${UI.qsel.includes(k)?'checked':''} style="width:20px;height:20px;margin-top:3px;accent-color:var(--blue)">
+      <span><b>${SUPPLIERS[k].name}</b> <small class="muted">${SUPPLIERS[k].area}</small><br><small class="muted">${N(v.items)} بند · خامات تقديرية ${N(f(v.material))}${S.quotes[k]?' · اتبعتله قبل كده':''}</small></span></label>`).join('')}
+    <button class="btn y" style="margin-top:14px" data-a="sendQuote">ابعت الطلب</button></div>`;
+}
+
+/* ---------- render ---------- */
+const TABS=[['home','الشقة','<path d="M3 6h18"/><path d="M6 20v-9M11 20v-6M16 20v-11M21 20H3"/>'],
+  ['budget','الميزانية','<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'],
+  ['estimate','المقايسة','<path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7"/>'],
+  ['project','الإعدادات','<path d="M3 21V9l9-6 9 6v12"/><path d="M9 21v-7h6v7"/>']];
+function render(){
+  const app=document.getElementById('app'),nav=document.getElementById('nav');
+  if(!S.started){app.innerHTML=vSplash();nav.style.display='none';renderSheet();return;}
+  nav.style.display='';
+  let body;
+  if(UI.screen==='add')body=vAdd();
+  else if(UI.screen==='room'){const sp=S.spaces.find(s=>s.id===UI.open);body=sp?vRoom(sp):vHome();}
+  else body={home:vHome,budget:vBudget,estimate:vEstimate,project:vProject}[UI.tab]();
+  app.innerHTML=body;
+  const active=UI.screen?'home':UI.tab;
+  document.getElementById('tabs').innerHTML=TABS.map(([k,l,ic])=>`<button data-a="tab" data-v="${k}" ${active===k?'aria-current="page"':''}><svg viewBox="0 0 24 24">${ic}</svg>${l}</button>`).join('');
+  renderSheet();
+}
+function renderSheet(){
+  const L=document.getElementById('layer');
+  if(!UI.sheet){L.innerHTML='';return;}
+  L.innerHTML=`<div class="scrim" data-a="scrim"><div class="sheet" role="dialog" aria-modal="true">${UI.sheet.type==='swap'?sheetSwap():sheetQuote()}</div></div>`;
+}
+function toast(m){const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2600);}
+const toTop=()=>window.scrollTo(0,0);
+
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-a]');if(!el)return;
+  const a=el.dataset.a,F=UI.form,sp=UI.open&&S.spaces.find(s=>s.id===UI.open);
+  if(a==='scrim'&&e.target!==el)return;
+  switch(a){
+    case 'start':S.started=true;break;
+    case 'tab':UI.tab=el.dataset.v;UI.screen=null;UI.sheet=null;toTop();break;
+    case 'home':UI.screen=null;UI.tab='home';toTop();break;
+    case 'open':UI.open=el.dataset.id;UI.screen='room';toTop();break;
+    case 'add':UI.form={step:1,type:'bedroom',name:'غرفة نوم',L:3.6,W:3.2,doors:1,windows:1};UI.screen='add';toTop();break;
+    case 'ftype':F.type=el.dataset.v;F.name=TYPES[F.type].def;if(F.type==='bath'){F.L=2.2;F.W=1.6;}break;
+    case 'step2':if(!F.name.trim()){toast('اكتب اسم للحيز');return;}F.step=2;toTop();break;
+    case 'step1':F.step=1;break;
+    case 'inc':case 'dec':{const k=el.dataset.k,d=(k==='L'||k==='W')?.1:1,mn=(k==='L'||k==='W')?1:0,mx=(k==='L'||k==='W')?12:3;
+      F[k]=Math.min(mx,Math.max(mn,Math.round((F[k]+(a==='inc'?d:-d))*100)/100));break;}
+    case 'editDims':UI.form={step:2,editId:sp.id,type:sp.type,name:sp.name,L:sp.L,W:sp.W,doors:sp.doors,windows:sp.windows};UI.screen='add';toTop();break;
+    case 'backRoom':UI.screen='room';break;
+    case 'saveSpace':
+      if(F.editId){Object.assign(S.spaces.find(s=>s.id===F.editId),{L:F.L,W:F.W,doors:F.doors,windows:F.windows});UI.open=F.editId;toast('اتحفظت الأبعاد');}
+      else{const id='s'+Date.now();S.spaces.push({id,type:F.type,name:F.name.trim(),L:F.L,W:F.W,doors:F.doors,windows:F.windows,sel:{},keep:false});UI.open=id;toast(`اتضاف ${F.name.trim()}`);}
+      UI.screen='room';UI.form=null;toTop();break;
+    case 'del':S.spaces=S.spaces.filter(s=>s.id!==UI.open);UI.screen=null;UI.tab='home';toast('اتحذف الحيز');break;
+    case 'swap':UI.sheet={type:'swap',key:el.dataset.k};break;
+    case 'pick':UI.sheet.pick=el.dataset.v;break;
+    case 'confirmSwap':if(UI.sheet.pick)sp.sel[UI.sheet.key]=UI.sheet.pick;UI.sheet=null;toast('اتغيّر المنتج');break;
+    case 'closeSheet':case 'scrim':UI.sheet=null;UI.qsel=null;break;
+    case 'bdec':S.project.budget=Math.max(50000,S.project.budget-10000);break;
+    case 'binc':S.project.budget=Math.min(2000000,S.project.budget+10000);break;
+    case 'bset':S.project.budget=+el.dataset.v;break;
+    case 'reserve':S.project.reserve=!S.project.reserve;break;
+    case 'keep':{const s=S.spaces.find(x=>x.id===el.dataset.id);s.keep=!s.keep;break;}
+    case 'apply':{const s=savings()[+el.dataset.i];s.sp.sel[s.key]=s.to;toast(`وفّرت ${f(s.save)} ج.م`);break;}
+    case 'pset':S.project[el.dataset.k]=el.dataset.v;if(el.dataset.k==='level'){S.spaces.forEach(s=>s.sel={});toast(`اتطبّق المستوى ${TIER_NAME[el.dataset.v]} على كل البنود`);}break;
+    case 'hdec':S.project.height=Math.max(2.4,Math.round((S.project.height-.05)*100)/100);break;
+    case 'hinc':S.project.height=Math.min(4.5,Math.round((S.project.height+.05)*100)/100);break;
+    case 'quote':UI.sheet={type:'quote'};UI.qsel=null;break;
+    case 'sendQuote':{
+      if(!UI.qsel.length){toast('اختار مورد واحد على الأقل');return;}
+      const sel=UI.qsel.slice();sel.forEach(k=>S.quotes[k]={status:'wait'});
+      UI.sheet=null;UI.qsel=null;toast(`اتبعت الطلب لـ ${sel.length} موردين`);
+      setTimeout(()=>{const t=totals();sel.slice(0,Math.max(1,sel.length-1)).forEach((k,i)=>{if(!t.bySup[k])return;
+        const r=[-.035,.028,-.018,.04,-.025][i%5];S.quotes[k]={status:'ok',est:t.bySup[k].material,offer:Math.round(t.bySup[k].material*(1+r)/50)*50,days:[7,4,10,5,6][i%5]};});
+        save();render();toast('وصلت عروض جديدة من الموردين');},3500);
+      break;}
+    case 'print':try{window.print();}catch(err){toast('الطباعة مش متاحة هنا');}return;
+    case 'reset':S=SEED();S.started=true;UI={tab:'home',screen:null,open:null,sheet:null,form:null};toast('رجعنا للبيانات التجريبية');break;
+  }
+  save();render();
+});
+document.addEventListener('input',e=>{const el=e.target;
+  if(el.dataset.ff&&UI.form)UI.form[el.dataset.ff]=el.value;
+  if(el.dataset.pf){S.project[el.dataset.pf]=el.value||'شقتي';save();}});
+document.addEventListener('change',e=>{const el=e.target;
+  if(el.dataset.q){const k=el.dataset.q;UI.qsel=el.checked?[...new Set([...UI.qsel,k])]:UI.qsel.filter(x=>x!==k);}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&UI.sheet){UI.sheet=null;render();}});
+render();
+</script>
+</body>
+</html>
