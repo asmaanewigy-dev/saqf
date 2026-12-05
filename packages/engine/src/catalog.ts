@@ -1,0 +1,216 @@
+import type { ItemKey } from "./items";
+import type { Tier } from "./types";
+
+/** مورد خامات */
+export interface Supplier {
+  name: string;
+  /** المنطقة في الإسكندرية */
+  area: string;
+}
+
+/** منتج واحد لبند، بمستوى تشطيب معين */
+export interface ProductOption {
+  tier: Tier;
+  name: string;
+  /** مفتاح المورد في الموردين */
+  sup: string;
+  /** سعر الوحدة بالجنيه (خامات بس، من غير مصنعية) */
+  price: number;
+  /** تاريخ السعر (YYYY-MM-DD) */
+  date: string;
+  /** شكل البلاط في الواجهة: لون الخلفية ومقاس المربعات */
+  swatch?: { color: string; size: string };
+}
+
+/** وحدات بتتشتري بعدد صحيح بس */
+export type CountUnit = "نقطة" | "عدد" | "طقم";
+export type Unit = "م²" | "م ط" | CountUnit;
+
+/** بند في الكتالوج: وحدته ومصنعيته وهالكه ومنتجاته الثلاثة */
+export interface CatalogItem {
+  name: string;
+  unit: Unit;
+  /** سعر المصنعية للوحدة بالجنيه، على الكمية الصافية */
+  labor: number;
+  /** نسبة الهالك (0.1 = 10٪) */
+  waste?: number;
+  /** الكمية في وحدة البيع، مثلاً 1.44 م² في الكرتونة */
+  pack?: number;
+  /** اسم وحدة البيع، مثلاً كرتونة */
+  packName?: string;
+  /** مجموعة البند في المقايسة */
+  group: string;
+  /** منتج لكل مستوى: اقتصادي، متوسط، فاخر */
+  options: ProductOption[];
+}
+
+export type Catalog = Record<ItemKey, CatalogItem>;
+
+/*
+ * بيانات تجريبية منقولة من الـ prototype.
+ * كل الأسعار وأسماء الموردين افتراضية للتوضيح، وهتتنقل لقاعدة البيانات في تاسك #20.
+ */
+
+export const DEMO_SUPPLIERS: Record<string, Supplier> = {
+  s1: { name: "معرض السلام للسيراميك", area: "سموحة" },
+  s2: { name: "الأمانة للأدوات الصحية", area: "محرم بك" },
+  s3: { name: "كهرباء النور", area: "العطارين" },
+  s4: { name: "دهانات الثغر", area: "سيدي بشر" },
+  s5: { name: "مؤسسة البنّا لمواد البناء", area: "المنشية" },
+};
+
+export const DEMO_CATALOG: Catalog = {
+  plaster: {
+    name: "محارة حوائط وأسقف",
+    unit: "م²",
+    labor: 90,
+    group: "محارة ودهانات",
+    options: [
+      { tier: "eco", name: "محارة أسمنتية تقليدية", sup: "s5", price: 95, date: "2026-11-01" },
+      { tier: "mid", name: "محارة ببؤج وأوتار", sup: "s5", price: 120, date: "2026-11-01" },
+      { tier: "lux", name: "محارة بؤج وأوتار + شبك فايبر", sup: "s5", price: 150, date: "2026-11-01" },
+    ],
+  },
+  floorTile: {
+    name: "أرضيات",
+    unit: "م²",
+    labor: 120,
+    waste: 0.1,
+    pack: 1.44,
+    packName: "كرتونة",
+    group: "أرضيات وتكسيات",
+    options: [
+      { tier: "eco", name: "بورسلين 60×60 مطفي", sup: "s1", price: 380, date: "2026-11-03", swatch: { color: "#E4E1DA", size: "20px 20px" } },
+      { tier: "mid", name: "بورسلين 60×120 لامع", sup: "s1", price: 620, date: "2026-11-03", swatch: { color: "#DADFE7", size: "20px 40px" } },
+      { tier: "lux", name: "بورسلين مستورد 120×120", sup: "s1", price: 1250, date: "2026-11-03", swatch: { color: "#EEF0F2", size: "40px 40px" } },
+    ],
+  },
+  bathFloor: {
+    name: "أرضيات مانعة للانزلاق",
+    unit: "م²",
+    labor: 130,
+    waste: 0.12,
+    pack: 1.44,
+    packName: "كرتونة",
+    group: "أرضيات وتكسيات",
+    options: [
+      { tier: "eco", name: "سيراميك 40×40 مانع انزلاق", sup: "s1", price: 220, date: "2026-11-03", swatch: { color: "#D9DCD8", size: "13px 13px" } },
+      { tier: "mid", name: "بورسلين مطفي 60×60", sup: "s1", price: 420, date: "2026-11-03", swatch: { color: "#CFD5DE", size: "20px 20px" } },
+      { tier: "lux", name: "بورسلين حجري 60×120", sup: "s1", price: 900, date: "2026-11-03", swatch: { color: "#C9C6BF", size: "20px 40px" } },
+    ],
+  },
+  skirting: {
+    name: "وزرة",
+    unit: "م ط",
+    labor: 25,
+    waste: 0.05,
+    group: "أرضيات وتكسيات",
+    options: [
+      { tier: "eco", name: "وزرة سيراميك 8 سم", sup: "s1", price: 55, date: "2026-11-03" },
+      { tier: "mid", name: "وزرة بورسلين 10 سم", sup: "s1", price: 95, date: "2026-11-03" },
+      { tier: "lux", name: "وزرة رخام 10 سم", sup: "s1", price: 210, date: "2026-11-03" },
+    ],
+  },
+  wallTile: {
+    name: "تكسية حوائط",
+    unit: "م²",
+    labor: 150,
+    waste: 0.12,
+    pack: 1.44,
+    packName: "كرتونة",
+    group: "أرضيات وتكسيات",
+    options: [
+      { tier: "eco", name: "سيراميك حوائط 30×60", sup: "s1", price: 290, date: "2026-11-03", swatch: { color: "#E4E1DA", size: "10px 20px" } },
+      { tier: "mid", name: "بورسلين حوائط 30×90", sup: "s1", price: 480, date: "2026-11-03", swatch: { color: "#DADFE7", size: "13px 30px" } },
+      { tier: "lux", name: "بورسلين رخامي 60×120", sup: "s1", price: 980, date: "2026-11-03", swatch: { color: "#EEF0F2", size: "26px 52px" } },
+    ],
+  },
+  wallPaint: {
+    name: "دهان حوائط",
+    unit: "م²",
+    labor: 45,
+    group: "محارة ودهانات",
+    options: [
+      { tier: "eco", name: "معجون + بلاستيك وشّين", sup: "s4", price: 85, date: "2026-10-28" },
+      { tier: "mid", name: "معجون 3 سكاكين + بلاستيك مطفي", sup: "s4", price: 135, date: "2026-10-28" },
+      { tier: "lux", name: "معجون + دهان ديكوري", sup: "s4", price: 260, date: "2026-10-28" },
+    ],
+  },
+  ceiling: {
+    name: "الأسقف",
+    unit: "م²",
+    labor: 40,
+    group: "محارة ودهانات",
+    options: [
+      { tier: "eco", name: "دهان سقف بلاستيك", sup: "s4", price: 70, date: "2026-10-28" },
+      { tier: "mid", name: "دهان + كرانيش جبس", sup: "s4", price: 140, date: "2026-10-28" },
+      { tier: "lux", name: "سقف معلق جبس بورد", sup: "s5", price: 480, date: "2026-11-01" },
+    ],
+  },
+  elecPoint: {
+    name: "نقاط كهرباء",
+    unit: "نقطة",
+    labor: 150,
+    group: "كهرباء",
+    options: [
+      { tier: "eco", name: "تأسيس + مفاتيح محلية", sup: "s3", price: 380, date: "2026-11-05" },
+      { tier: "mid", name: "تأسيس + مفاتيح متوسطة", sup: "s3", price: 560, date: "2026-11-05" },
+      { tier: "lux", name: "تأسيس + مفاتيح مستوردة", sup: "s3", price: 950, date: "2026-11-05" },
+    ],
+  },
+  waterproof: {
+    name: "عزل مائي",
+    unit: "م²",
+    labor: 60,
+    group: "سباكة وصحي",
+    options: [
+      { tier: "eco", name: "عزل أسمنتي وجهين", sup: "s5", price: 160, date: "2026-11-01" },
+      { tier: "mid", name: "عزل أسمنتي + شريط زوايا", sup: "s5", price: 210, date: "2026-11-01" },
+      { tier: "lux", name: "عزل بولي يوريثان", sup: "s5", price: 340, date: "2026-11-01" },
+    ],
+  },
+  plumbPoint: {
+    name: "نقاط سباكة",
+    unit: "نقطة",
+    labor: 250,
+    group: "سباكة وصحي",
+    options: [
+      { tier: "eco", name: "مواسير PPR محلي", sup: "s2", price: 650, date: "2026-11-04" },
+      { tier: "mid", name: "مواسير PPR مستورد", sup: "s2", price: 900, date: "2026-11-04" },
+      { tier: "lux", name: "PPR + محابس مستوردة", sup: "s2", price: 1400, date: "2026-11-04" },
+    ],
+  },
+  toilet: {
+    name: "قاعدة حمام",
+    unit: "عدد",
+    labor: 400,
+    group: "سباكة وصحي",
+    options: [
+      { tier: "eco", name: "قاعدة أرضية عادية", sup: "s2", price: 3200, date: "2026-11-04" },
+      { tier: "mid", name: "قاعدة أرضية سوفت كلوز", sup: "s2", price: 6800, date: "2026-11-04" },
+      { tier: "lux", name: "قاعدة معلقة + صندوق دفن", sup: "s2", price: 16000, date: "2026-11-04" },
+    ],
+  },
+  basin: {
+    name: "حوض وخلاط",
+    unit: "طقم",
+    labor: 300,
+    group: "سباكة وصحي",
+    options: [
+      { tier: "eco", name: "حوض بقاعدة + خلاط", sup: "s2", price: 2800, date: "2026-11-04" },
+      { tier: "mid", name: "حوض بوحدة خشب + خلاط", sup: "s2", price: 7500, date: "2026-11-04" },
+      { tier: "lux", name: "حوض رخام + خلاط حائط", sup: "s2", price: 18000, date: "2026-11-04" },
+    ],
+  },
+  shower: {
+    name: "منطقة الدش",
+    unit: "طقم",
+    labor: 350,
+    group: "سباكة وصحي",
+    options: [
+      { tier: "eco", name: "خلاط دش خارجي", sup: "s2", price: 1900, date: "2026-11-04" },
+      { tier: "mid", name: "خلاط دفن + دش مطري", sup: "s2", price: 5200, date: "2026-11-04" },
+      { tier: "lux", name: "كابينة زجاج + خلاط دفن", sup: "s2", price: 21000, date: "2026-11-04" },
+    ],
+  },
+};
