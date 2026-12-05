@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
-import { DEMO_SUPPLIERS, geometry, spaceLines, TIER_NAME } from "@saqf/engine";
+import { DEMO_SUPPLIERS, geometry, spaceLines, TIER_NAME, type ItemKey } from "@saqf/engine";
 import { Plan } from "@/components/plan/Plan";
 import { Swatch } from "@/components/space/Swatch";
+import { SwapSheet } from "@/components/space/SwapSheet";
 import s from "@/components/space/room.module.css";
 import { Button, Icon, Sheet, useToast } from "@/components/ui";
 import ui from "@/components/ui/ui.module.css";
@@ -20,6 +21,7 @@ export default function RoomPage() {
   const toast = useToast();
   const { flat, update } = useFlat();
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [swapKey, setSwapKey] = useState<ItemKey | null>(null);
   const space = flat?.spaces.find((sp) => sp.id === id);
 
   if (!flat || !space) {
@@ -113,6 +115,9 @@ export default function RoomPage() {
                   {formatDateAr(l.opt.date)}
                 </small>
               </span>
+              <Button variant="blue" size="sm" onClick={() => setSwapKey(l.key)} aria-label={`غيّر ${l.cat.name}`}>
+                غيّر
+              </Button>
             </div>
           </article>
         ))}
@@ -123,6 +128,8 @@ export default function RoomPage() {
           احذف الحيز ده
         </Button>
       </div>
+
+      <SwapSheet space={space} itemKey={swapKey} onClose={() => setSwapKey(null)} />
 
       <Sheet open={confirmDelete} onClose={() => setConfirmDelete(false)} label="تأكيد الحذف">
         <div className={s.confirm}>
