@@ -1,18 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Alexandria, IBM_Plex_Sans_Arabic } from "next/font/google";
+// الخطوط متضمنة في المشروع نفسه، فالبناء مش محتاج يوصل لـ Google Fonts
+import "@fontsource/alexandria/500.css";
+import "@fontsource/alexandria/600.css";
+import "@fontsource/alexandria/700.css";
+import "@fontsource/alexandria/800.css";
+import "@fontsource/alexandria/900.css";
+import "@fontsource/ibm-plex-sans-arabic/400.css";
+import "@fontsource/ibm-plex-sans-arabic/500.css";
+import "@fontsource/ibm-plex-sans-arabic/600.css";
 import "./globals.css";
-
-const display = Alexandria({
-  subsets: ["arabic", "latin"],
-  weight: ["500", "600", "700", "800", "900"],
-  variable: "--font-display",
-});
-
-const body = IBM_Plex_Sans_Arabic({
-  subsets: ["arabic", "latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-body",
-});
 
 export const metadata: Metadata = {
   title: "سقف — شطّب شقتك تحت سقف ميزانيتك",
@@ -27,7 +23,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="ar" dir="rtl" className={`${display.variable} ${body.variable}`}>
+    <html lang="ar" dir="rtl">
       <body>{children}</body>
     </html>
   );

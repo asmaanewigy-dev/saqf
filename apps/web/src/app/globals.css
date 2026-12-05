@@ -1,5 +1,7 @@
 /* ألوان سقف، منقولة من الـ prototype (docs/prototype/saqf-prototype.html) */
 :root {
+  --font-display: "Alexandria";
+  --font-body: "IBM Plex Sans Arabic";
   --ground: #e9ebef; --card: #ffffff; --text: #0b1530; --muted: #555f74; --line: #d5d9e1; --soft: #f1f3f7;
   --blue: #2446f0; --blue-soft: #e8edff; --yellow: #ffc531; --yellow-ink: #0b1530; --yellow-soft: #fff3cf; --yellow-mark: #8a5a00;
   --good: #1e6b45; --good-bg: #ddf3e6; --bad: #a62e24; --bad-bg: #fbe3e0;
