@@ -5,6 +5,8 @@ import {
   Button, Card, Chip, Chips, ChipSelect, IconButton, Sheet, Stepper, Steps, Switch, ToastProvider, useToast,
 } from "@/components/ui";
 import { formatDecimal, formatInt } from "@/lib/format";
+import { Plan } from "@/components/plan/Plan";
+import { demoSpaces } from "@saqf/engine";
 import d from "./design.module.css";
 
 const COLORS = ["ground", "card", "text", "muted", "line", "soft", "blue", "yellow", "good", "bad", "hero", "strong"];
@@ -114,6 +116,21 @@ function Showcase() {
         </Card>
         <Steps current={1} total={2} />
         <Steps current={2} total={2} />
+      </section>
+
+      <section className={d.section}>
+        <h2>المسقط</h2>
+        <Card>
+          <Plan space={demoSpaces()[0]!} width={354} height={190} withDims />
+        </Card>
+        <Card>
+          <Plan space={demoSpaces()[3]!} width={354} height={190} withDims />
+        </Card>
+        <div className={d.row}>
+          {demoSpaces().map((sp) => (
+            <Plan key={sp.id} space={sp} width={56} height={44} />
+          ))}
+        </div>
       </section>
 
       <section className={d.section}>

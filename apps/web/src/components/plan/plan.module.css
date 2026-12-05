@@ -1,0 +1,8 @@
+.plan { display: block; max-width: 100%; flex: none; }
+.wall { fill: var(--card); stroke: var(--text); }
+.win { stroke: var(--yellow); }
+.gap { stroke: var(--card); }
+.arc { fill: none; stroke: var(--muted); stroke-width: 1; stroke-dasharray: 2 2; }
+.dim { stroke: var(--text); stroke-width: 1; fill: none; }
+.text { font-family: var(--font-display), sans-serif; font-weight: 600; fill: var(--text); }
+.lab { fill: var(--card); }

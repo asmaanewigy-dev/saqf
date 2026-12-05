@@ -1,12 +1,149 @@
-import Link from "next/link";
+"use client";
 
-// مكان مؤقت لشاشة الشقة، هتتبني في تاسك #11
-export default function FlatPage() {
+import Link from "next/link";
+import { savings, spaceTotal, totals, usableBudget } from "@saqf/engine";
+import { Plan } from "@/components/plan/Plan";
+import { Icon } from "@/components/ui";
+import ui from "@/components/ui/ui.module.css";
+import { formatDecimal, formatInt } from "@/lib/format";
+import { useFlat } from "@/state/FlatProvider";
+import { Gauge } from "./Gauge";
+import s from "./home.module.css";
+
+/** درجات الأزرق للأحياز من الأغلى للأرخص */
+const RAMP = ["#2446F0", "#4563F4", "#6680F7", "#879CF9", "#A7B6FB", "#C3CEFC", "#DCE3FE", "#EEF1FF"];
+const rampColor = (i: number) => RAMP[Math.min(i, RAMP.length - 1)]!;
+
+/** شاشة الشقة الرئيسية (تاسك #11) */
+export default function FlatHome() {
+  const { flat } = useFlat();
+  if (!flat) return null;
+  const { project, spaces, quotes } = flat;
+
+  const t = totals(spaces, project, quotes);
+  const cap = usableBudget(project);
+  const diff = t.total - cap;
+  const area = spaces.reduce((sum, sp) => sum + sp.L * sp.W, 0);
+  const ranked = spaces.map((sp) => ({ sp, value: spaceTotal(sp, project) })).sort((a, b) => b.value - a.value);
+  const parts = [...ranked.map((r, i) => ({ value: r.value, color: rampColor(i) })), { value: t.transport + t.quoteAdj, color: "#FFFFFF" }];
+  const suggestions = savings(spaces, project);
+  const top3 = suggestions.slice(0, 3).reduce((sum, x) => sum + x.save, 0);
+  const meta = [project.floor, `${formatDecimal(area)} م²`, project.status === "brick" ? "طوب أحمر" : "محارة جاهزة"].filter(Boolean);
+  const costOf = new Map(ranked.map((r) => [r.sp.id, r.value]));
+
   return (
-    <main style={{ maxWidth: 480, margin: "0 auto", padding: "40px 18px", display: "flex", flexDirection: "column", gap: 12 }}>
-      <h1 style={{ fontSize: 22 }}>شاشة الشقة</h1>
-      <p style={{ margin: 0, color: "var(--muted)" }}>الشاشة دي لسه بتتبني.</p>
-      <Link href="/">رجوع للبداية</Link>
-    </main>
+    <div className={s.page}>
+      <div className={s.bar}>
+        <div>
+          <div className={s.meta}>
+            {meta.map((m, i) => (
+              <span key={i}>
+                {i > 0 && " · "}
+                <span className={m.includes("م²") ? "n" : undefined}>{m}</span>
+              </span>
+            ))}
+          </div>
+          <h1 className={s.name}>{project.name}</h1>
+        </div>
+        <Link href="/flat/settings" aria-label="إعدادات الشقة" className={ui.iconBtn}>
+          <Icon name="edit" />
+        </Link>
+      </div>
+
+      <section className={s.hero} aria-label="التكلفة التقديرية">
+        <div className={s.bar}>
+          <span className={s.heroLabel}>التكلفة التقديرية للشقة</span>
+          <Link href="/flat/budget" className={s.heroLink}>
+            عدّل السقف
+          </Link>
+        </div>
+        <div>
+          <span className={`${s.big} n`}>{formatInt(t.total)}</span> <span className={s.currency}>ج.م</span>
+        </div>
+        <Gauge total={t.total} cap={cap} parts={parts} />
+        {spaces.length > 0 && (
+        <div className={s.legend}>
+          {ranked.slice(0, 4).map((r, i) => (
+            <span key={r.sp.id}>
+              <i style={{ background: rampColor(i) }} />
+              {r.sp.name}
+            </span>
+          ))}
+          <span>
+            <i style={{ background: "#fff" }} />
+            نقل
+          </span>
+        </div>
+        )}
+      </section>
+
+      {diff > 0 ? (
+        <Link href="/flat/budget" className={s.alert}>
+          <span className={s.alertIcon}>
+            <Icon name="down" />
+          </span>
+          <span className={s.alertText}>
+            <b>
+              فوق السقف بـ <span className="n">{formatInt(diff)}</span> ج.م
+            </b>
+            <small>
+              {suggestions.length ? (
+                <>
+                  لقينا {Math.min(3, suggestions.length)} بدائل توفّر <span className="n">{formatInt(top3)}</span>
+                </>
+              ) : (
+                "افتح قفل حيز في الميزانية عشان نقترح بدائل"
+              )}
+            </small>
+          </span>
+        </Link>
+      ) : (
+        <div className={`${s.alert} ${s.ok}`}>
+          <span className={s.alertIcon}>
+            <Icon name="check" />
+          </span>
+          <span className={s.alertText}>
+            <b>
+              تحت السقف بـ <span className="n">{formatInt(-diff)}</span> ج.م
+            </b>
+            <small>{project.reserve ? "ومعاك احتياطي 5٪ للمفاجآت" : "فكّر تسيب احتياطي للمفاجآت"}</small>
+          </span>
+        </div>
+      )}
+
+      <div className={s.secHead}>
+        <h2>الأحياز</h2>
+        <Link href="/flat/add" className={s.link}>
+          + أضف حيز
+        </Link>
+      </div>
+
+      {spaces.length === 0 ? (
+        <div className={s.empty}>
+          <p>لسه مفيش أحياز. ابدأ بأول غرفة في شقتك، وإحنا هنحسب البنود والتكلفة.</p>
+          <Link href="/flat/add" className={`${ui.btn} ${ui.blue}`}>
+            أضف أول حيز
+          </Link>
+        </div>
+      ) : (
+        <div className={s.list}>
+          {spaces.map((sp) => (
+            <Link key={sp.id} href={`/flat/space/${sp.id}`} className={s.row}>
+              <Plan space={sp} width={56} height={44} />
+              <span className={s.rowText}>
+                <b>{sp.name}</b>
+                <small>
+                  <span className="n">
+                    {sp.L} × {sp.W}
+                  </span>{" "}
+                  م · <span className="n">{formatDecimal(sp.L * sp.W)}</span> م²{sp.keep ? " · محمي" : ""}
+                </small>
+              </span>
+              <span className={`${s.rowValue} n`}>{formatInt(costOf.get(sp.id) ?? 0)}</span>
+            </Link>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
