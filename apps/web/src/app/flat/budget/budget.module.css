@@ -1,0 +1,40 @@
+.hero {
+  color: #fff;
+  padding: 22px 18px 20px;
+  border-radius: 0 0 26px 26px;
+  background-color: var(--hero);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 26px 26px;
+}
+.title { font-size: 22px; }
+.lead { font-size: 13px; color: #c3cbdd; }
+.bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.amount { margin-top: 18px; }
+.center { text-align: center; }
+.money { font-family: var(--font-display), sans-serif; font-weight: 900; font-size: 46px; letter-spacing: -1px; color: var(--yellow); line-height: 1.1; }
+.unit { font-size: 13px; color: #c3cbdd; }
+.quick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
+.quick button { height: 44px; border-radius: 12px; background: transparent; color: #fff; border: 1px solid var(--hero-line); font-size: 13.5px; }
+.quick button[aria-pressed="true"] { background: var(--yellow); color: var(--yellow-ink); border: 0; font-weight: 700; }
+
+.body { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.compare { display: flex; gap: 16px; }
+.col { position: relative; width: 64px; height: 170px; flex: none; background: var(--soft); border-radius: 10px; overflow: hidden; }
+.colFill { position: absolute; bottom: 0; left: 0; right: 0; background: var(--blue); transition: height 0.3s; }
+.colCap { position: absolute; left: -2px; right: -2px; border-top: 3px dashed #e0a800; transition: bottom 0.3s; }
+.figures { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+.figures small { color: var(--muted); }
+.figure { display: block; font-family: var(--font-display), sans-serif; font-weight: 700; font-size: 20px; }
+.good { color: var(--good); }
+.bad { color: var(--bad); }
+.verdict { font-size: 13px; }
+
+.keepHead { margin: 0; font-size: 15px; }
+.keepNote { font-size: 12.5px; color: var(--muted); margin-bottom: 8px; }
+.cardTitle { font-size: 16px; margin-bottom: 4px; }
+.sv { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.sv:last-child { border-bottom: 0; }
+.svText { flex: 1; font-size: 13.5px; }
+.svText small { display: block; font-size: 12px; color: var(--muted); }
+.svAct { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.empty { color: var(--muted); font-size: 13.5px; margin: 6px 0 0; }

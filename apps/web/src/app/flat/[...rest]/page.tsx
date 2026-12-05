@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-// مكان مؤقت لشاشات الشقة اللي لسه ما اتبنتش (الميزانية، المقايسة، الإعدادات، الحيز، إضافة حيز)
+// مكان مؤقت لشاشات الشقة اللي لسه ما اتبنتش (المقايسة والإعدادات)
 export default function ComingSoon() {
   return (
     <div style={{ padding: "40px 18px", display: "flex", flexDirection: "column", gap: 12 }}>

@@ -102,8 +102,10 @@ function SwapContent({ space, itemKey, onClose }: { space: Space; itemKey: ItemK
                       <span className={s.same}>الحالي</span>
                     ) : (
                       <span className={delta < 0 ? s.good : s.bad}>
-                        {delta < 0 ? "−" : "+"}
-                        <span className="n">{formatInt(Math.abs(delta))}</span>
+                        <span className="n">
+                          {delta < 0 ? "−" : "+"}
+                          {formatInt(Math.abs(delta))}
+                        </span>
                       </span>
                     )}
                   </span>
