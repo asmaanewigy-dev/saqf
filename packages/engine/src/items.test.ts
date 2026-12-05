@@ -1,0 +1,94 @@
+import { describe, expect, it } from "vitest";
+import { itemsFor, type Item, type ItemKey } from "./items";
+import type { Project, Space } from "./types";
+
+const brick: Pick<Project, "height" | "status"> = { height: 3, status: "brick" };
+const plastered: Pick<Project, "height" | "status"> = { height: 3, status: "plastered" };
+
+const space = (over: Partial<Space>): Space => ({
+  id: "x",
+  type: "bedroom",
+  name: "حيز",
+  L: 4,
+  W: 3.5,
+  doors: 1,
+  windows: 1,
+  sel: {},
+  keep: false,
+  ...over,
+});
+
+const keys = (items: Item[]) => items.map((i) => i.key);
+const net = (items: Item[], key: ItemKey) => items.find((i) => i.key === key)?.net;
+
+describe("itemsFor", () => {
+  it("lists the items of a bedroom in a brick flat", () => {
+    // غرفة النوم الرئيسية في الشقة التجريبية: 4 × 3.5
+    const items = itemsFor(space({ type: "bedroom" }), brick);
+    expect(keys(items)).toEqual(["plaster", "floorTile", "skirting", "wallPaint", "ceiling", "elecPoint"]);
+    expect(net(items, "floorTile")).toBeCloseTo(14);
+    expect(net(items, "skirting")).toBeCloseTo(14.1); // 15 − 0.9
+    expect(net(items, "wallPaint")).toBeCloseTo(41.31); // 15 × 3 − 1.89 − 1.8
+    expect(net(items, "plaster")).toBeCloseTo(55.31); // الحوائط + السقف
+    expect(net(items, "elecPoint")).toBe(7); // ⌈14 / 4⌉ + 3
+  });
+
+  it("skips plaster when the flat is already plastered", () => {
+    const items = itemsFor(space({ type: "bedroom" }), plastered);
+    expect(keys(items)).not.toContain("plaster");
+  });
+
+  it("gives the reception one more electrical point base than a bedroom", () => {
+    const s = { L: 6.5, W: 4.5, windows: 2 };
+    expect(net(itemsFor(space({ ...s, type: "reception" }), brick), "elecPoint")).toBe(12); // ⌈29.25 / 4⌉ + 4
+    expect(net(itemsFor(space({ ...s, type: "bedroom" }), brick), "elecPoint")).toBe(11);
+  });
+
+  it("gives the corridor a fixed 3 electrical points", () => {
+    const items = itemsFor(space({ type: "corridor", L: 4, W: 1.2, doors: 0, windows: 0 }), brick);
+    expect(net(items, "elecPoint")).toBe(3);
+    expect(net(items, "skirting")).toBeCloseTo(10.4); // مفيش أبواب تتخصم
+  });
+
+  it("lists waterproofing, tiling and sanitary ware for a bathroom", () => {
+    // حمام 2.4 × 1.8
+    const items = itemsFor(space({ type: "bath", L: 2.4, W: 1.8 }), brick);
+    expect(keys(items)).toEqual([
+      "plaster", "waterproof", "bathFloor", "wallTile", "ceiling",
+      "elecPoint", "plumbPoint", "toilet", "basin", "shower",
+    ]);
+    expect(net(items, "waterproof")).toBeCloseTo(6.84); // 4.32 + 8.4 × 0.3
+    expect(net(items, "wallTile")).toBeCloseTo(19.59); // 8.4 × 2.6 − 1.89 − 0.36
+    expect(net(items, "toilet")).toBe(1);
+    expect(keys(items)).not.toContain("wallPaint");
+  });
+
+  it("caps bathroom wall tiling at the ceiling height when the ceiling is low", () => {
+    const items = itemsFor(space({ type: "bath", L: 2, W: 2, doors: 0, windows: 0 }), { height: 2.5, status: "plastered" });
+    expect(net(items, "wallTile")).toBeCloseTo(20); // 8 × 2.5 بدل 2.6
+    expect(items.find((i) => i.key === "wallTile")?.basis).toContain("2.5");
+  });
+
+  it("splits kitchen walls between backsplash tiles and paint", () => {
+    // مطبخ 3.2 × 2.6
+    const items = itemsFor(space({ type: "kitchen", L: 3.2, W: 2.6 }), brick);
+    expect(net(items, "wallTile")).toBeCloseTo(5.22); // 11.6 × 0.5 × 0.9
+    expect(net(items, "wallPaint")).toBeCloseTo(25.89); // 34.8 − 1.89 − 1.8 − 5.22
+    expect(net(items, "elecPoint")).toBe(8); // ⌈8.32 / 2⌉ + 3
+    expect(net(items, "plumbPoint")).toBe(3);
+  });
+
+  it("only floors and lights the balcony, with no plaster", () => {
+    const items = itemsFor(space({ type: "balcony", L: 3, W: 1.2, windows: 0 }), brick);
+    expect(keys(items)).toEqual(["floorTile", "elecPoint"]);
+    expect(net(items, "floorTile")).toBeCloseTo(3.6);
+  });
+
+  it("drops items whose quantity is zero", () => {
+    // حيز فتحاته أكبر من حوائطه: الدهان صفر، وعرض الأبواب أكبر من المحيط فالوزرة صفر
+    const items = itemsFor(space({ L: 1, W: 1, doors: 5, windows: 3 }), { height: 2.4, status: "plastered" });
+    expect(keys(items)).not.toContain("wallPaint");
+    expect(keys(items)).not.toContain("skirting"); // 4 − 5 × 0.9 < 0
+    expect(keys(items)).toContain("floorTile");
+  });
+});
