@@ -1,0 +1,10 @@
+/** رقم صحيح بفواصل الآلاف: 261961.4 ← "261,961" */
+export const formatInt = (n: number) => Math.round(n).toLocaleString("en-US");
+
+/** رقم بخانتين عشريتين: 4 ← "4.00" */
+export const formatDecimal = (n: number) =>
+  (Math.round(n * 100) / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+/** تاريخ بالعربي: "2026-11-03" ← "3 نوفمبر" */
+export const formatDateAr = (iso: string) =>
+  new Date(iso).toLocaleDateString("ar-EG", { day: "numeric", month: "long" });

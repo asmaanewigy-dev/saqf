@@ -1,0 +1,10 @@
+.page { max-width: 480px; margin: 0 auto; padding: 22px 18px 60px; display: flex; flex-direction: column; gap: 22px; }
+.section { display: flex; flex-direction: column; gap: 10px; }
+.section > h2 { font-size: 16px; color: var(--muted); }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.hero { background: var(--hero); border-radius: 22px; padding: 18px; display: flex; flex-direction: column; gap: 10px; color: #fff; }
+.swatches { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.swatchItem { display: flex; flex-direction: column; gap: 2px; font-size: 11px; color: var(--muted); }
+.swatch { border-radius: 10px; height: 44px; border: 1px solid var(--line); }
+.sheetHead { background: var(--hero); color: #fff; padding: 18px; display: flex; justify-content: space-between; align-items: center; }
+.sheetBody { padding: 18px; display: flex; flex-direction: column; gap: 10px; }

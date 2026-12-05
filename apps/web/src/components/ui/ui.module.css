@@ -1,0 +1,149 @@
+/* مكونات سقف الأساسية، بنفس شكل الـ prototype */
+
+/* ---------- Button ---------- */
+.btn {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  width: 100%;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 14px;
+  font-weight: 600;
+  font-size: 15.5px;
+  text-decoration: none;
+}
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.yellow { background: var(--yellow); color: var(--yellow-ink); font-family: var(--font-display), sans-serif; font-weight: 700; }
+.blue { background: var(--blue); color: #fff; }
+.strong { background: var(--strong); color: var(--strong-text); }
+.outline { background: transparent; border: 1.5px solid var(--line); color: var(--text); }
+.danger { background: transparent; border: 1.5px solid var(--bad); color: var(--bad); }
+.onHero.outline { border-color: var(--hero-line); color: #fff; }
+.sm { min-height: 40px; width: auto; font-size: 13.5px; border-radius: 10px; padding: 0 14px; }
+
+/* ---------- IconButton ---------- */
+.iconBtn {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--text);
+}
+.iconBtn.onHero { background: transparent; border-color: var(--hero-line); color: #fff; }
+
+/* ---------- Card ---------- */
+.card { background: var(--card); border-radius: 16px; padding: 14px; }
+
+/* ---------- Chip ---------- */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  font-size: 13.5px;
+}
+.chip[aria-pressed="true"] { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+/* ---------- Stepper ---------- */
+.stepper { display: flex; align-items: center; gap: 10px; background: var(--card); border-radius: 14px; padding: 6px; }
+.stepperLabel { flex: 1; padding-inline-start: 8px; font-weight: 500; }
+.stepper button {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  border: 0;
+  background: var(--soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.stepper button:disabled { opacity: 0.4; cursor: not-allowed; }
+.stepper output {
+  min-width: 70px;
+  text-align: center;
+  font-family: var(--font-display), sans-serif;
+  font-weight: 700;
+  font-size: 18px;
+}
+
+/* ---------- Switch ---------- */
+.switchRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  border: 0;
+  text-align: start;
+  background: var(--card);
+  border-radius: 16px;
+  padding: 14px;
+}
+.switchText { flex: 1; }
+.switchText b { display: block; }
+.switchText small { color: var(--muted); }
+.switch { width: 50px; height: 30px; border-radius: 15px; flex: none; position: relative; background: var(--line); transition: background 0.2s; }
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  inset-inline-start: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 12px;
+  background: #fff;
+  transition: inset-inline-start 0.2s;
+}
+.switchRow[aria-checked="true"] .switch { background: var(--blue); }
+.switchRow[aria-checked="true"] .switch::after { inset-inline-start: 23px; }
+
+/* ---------- Steps ---------- */
+.steps { display: flex; gap: 6px; }
+.steps i { width: 28px; height: 5px; border-radius: 3px; background: var(--line); }
+.steps i.on { background: var(--blue); }
+
+/* ---------- Sheet ---------- */
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(5, 10, 24, 0.55);
+}
+.sheet {
+  width: 100%;
+  max-width: 480px;
+  max-height: 92vh;
+  overflow: auto;
+  background: var(--ground);
+  border-radius: 24px 24px 0 0;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.sheet:focus { outline: none; }
+
+/* ---------- Toast ---------- */
+.toast {
+  position: fixed;
+  bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  max-width: 90%;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--strong);
+  color: var(--strong-text);
+  font-size: 14px;
+  text-align: center;
+}
