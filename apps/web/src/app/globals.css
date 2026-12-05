@@ -1,0 +1,53 @@
+/* ألوان سقف، منقولة من الـ prototype (docs/prototype/saqf-prototype.html) */
+:root {
+  --ground: #e9ebef; --card: #ffffff; --text: #0b1530; --muted: #555f74; --line: #d5d9e1; --soft: #f1f3f7;
+  --blue: #2446f0; --blue-soft: #e8edff; --yellow: #ffc531; --yellow-ink: #0b1530; --yellow-soft: #fff3cf; --yellow-mark: #8a5a00;
+  --good: #1e6b45; --good-bg: #ddf3e6; --bad: #a62e24; --bad-bg: #fbe3e0;
+  --hero: #0b1530; --hero-text: #ffffff; --hero-muted: #aeb8cf; --hero-line: rgba(255, 255, 255, 0.26);
+  --strong: #0b1530; --strong-text: #ffffff; --grid: rgba(255, 255, 255, 0.045);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ground: #0a1122; --card: #141e36; --text: #e8ecf5; --muted: #a3aec6; --line: #26324f; --soft: #1b2742;
+    --blue: #6a84ff; --blue-soft: #1d2a55; --yellow-soft: #3a2f0e; --yellow-mark: #ffc531;
+    --good: #6bd19e; --good-bg: #12321f; --bad: #ff8a7a; --bad-bg: #3a1a17;
+    --hero: #050b18; --strong: #e8ecf5; --strong-text: #0b1530;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --ground: #0a1122; --card: #141e36; --text: #e8ecf5; --muted: #a3aec6; --line: #26324f; --soft: #1b2742;
+  --blue: #6a84ff; --blue-soft: #1d2a55; --yellow-soft: #3a2f0e; --yellow-mark: #ffc531;
+  --good: #6bd19e; --good-bg: #12321f; --bad: #ff8a7a; --bad-bg: #3a1a17;
+  --hero: #050b18; --strong: #e8ecf5; --strong-text: #0b1530;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { height: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--ground);
+  color: var(--text);
+  font-family: var(--font-body), Tahoma, sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+h1, h2, h3 { margin: 0; font-family: var(--font-display), var(--font-body), sans-serif; line-height: 1.3; }
+
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: var(--blue); }
+:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+
+/* الأرقام تتعرض من الشمال لليمين جوه النص العربي */
+.n { direction: ltr; unicode-bidi: isolate; display: inline-block; font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

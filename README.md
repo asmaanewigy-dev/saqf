@@ -16,6 +16,30 @@
 لكل بند: **الكمية الصافية ← + الهالك ← التقريب لوحدة البيع (كرتونة/عدد) ← خامات + مصنعية**،
 وبعدها نقل وتحميل 2٪، واحتياطي اختياري 5٪ من الميزانية.
 
+## هيكل المشروع
+
+```
+apps/web          الموقع (Next.js + TypeScript)
+packages/engine   محرك حساب المقايسة (TypeScript + Vitest)، بيتشارك بين الويب والموبايل
+docs/prototype    الـ prototype الأصلي كمرجع
+```
+
+## التشغيل
+
+محتاجة Node.js 20 أو أحدث.
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+وافتحي http://localhost:3000
+
+أوامر تانية: `npm test` (اختبارات المحرك)، `npm run lint`، `npm run typecheck`، `npm run build`.
+
 ## خطة الشغل
 
 الشغل متقسم لمراحل، وكل تاسك موجودة كـ Issue عليها label بالمرحلة:
