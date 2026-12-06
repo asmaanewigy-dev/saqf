@@ -102,6 +102,8 @@ export interface QuoteItem {
   items: number;
   est: number;
   sentAt: string;
+  /** رد المورد بعرض مؤكد */
+  reply: { offer: number; validDays: number; note: string | null; repliedAt: string } | null;
 }
 
 export const api = {

@@ -321,9 +321,21 @@ export const quoteRequests = pgTable(
     /** تقدير سقف لخامات المورد وقت الطلب (للمستخدم بس) */
     est: money("est").notNull(),
     sentAt: timestamp("sent_at", { withTimezone: true }).notNull().defaultNow(),
+    /** رد المورد (تاسك #28): إجمالي سعر الخامات في العرض */
+    offer: money("offer"),
+    /** العرض صالح لكام يوم من وقت الرد */
+    validDays: smallint("valid_days"),
+    /** ملاحظة من المورد (مثلاً: شامل النقل) */
+    note: text("note"),
+    repliedAt: timestamp("replied_at", { withTimezone: true }),
     createdAt: createdAt(),
   },
   (t) => [
+    check(
+      "quote_requests_reply_check",
+      sql`(${t.status} = 'wait' and ${t.offer} is null and ${t.validDays} is null and ${t.repliedAt} is null)
+        or (${t.status} = 'ok' and ${t.offer} > 0 and ${t.validDays} > 0 and ${t.repliedAt} is not null)`,
+    ),
     uniqueIndex("quote_requests_project_supplier_idx").on(
       t.projectId,
       t.supplierId,

@@ -75,12 +75,16 @@ export {
 export { isAdmin, parseAdmins } from "./admins";
 export {
   listQuotes,
+  MAX_OFFER_DAYS,
   MAX_QUOTE_SUPPLIERS,
   NothingToQuote,
+  parseQuoteReply,
   parseQuoteRequest,
   quoteRef,
   quoteRequestsForSupplier,
+  replyToQuote,
   requestQuotes,
   type ProjectQuote,
+  type QuoteReply,
   type SupplierQuoteRequest,
 } from "./quotes";

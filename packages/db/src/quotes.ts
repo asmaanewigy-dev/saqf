@@ -1,10 +1,10 @@
-import { desc, eq, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { supplierRequests, type QuoteLine } from "@saqf/engine";
 import { loadCatalog, today } from "./catalog";
 import type { Db } from "./client";
 import { getProject } from "./projects";
 import { projects, quoteRequests, suppliers } from "./schema";
-import type { Result } from "./validate";
+import { isUuid, type Result } from "./validate";
 
 /*
  * طلبات عروض الأسعار (تاسك #27).
@@ -26,6 +26,74 @@ export const parseQuoteRequest = (v: unknown): Result<string[]> => {
   return { ok: true, value: [...new Set(list as string[])] };
 };
 
+/** رد المورد على الطلب */
+export interface QuoteReply {
+  /** إجمالي سعر الخامات في العرض بالجنيه */
+  offer: number;
+  /** العرض صالح لكام يوم من وقت الرد */
+  validDays: number;
+  note: string | null;
+  repliedAt: string;
+}
+
+/** أقصى مدة صلاحية لعرض */
+export const MAX_OFFER_DAYS = 90;
+
+export const parseQuoteReply = (
+  v: unknown,
+): Result<Omit<QuoteReply, "repliedAt">> => {
+  const o = (v && typeof v === "object" ? v : {}) as Record<string, unknown>;
+  const { offer, validDays, note } = o;
+  if (typeof offer !== "number" || !Number.isFinite(offer) || offer <= 0)
+    return { ok: false, error: "اكتب سعر العرض بالأرقام" };
+  if (offer > 100_000_000) return { ok: false, error: "سعر العرض كبير أوي" };
+  if (
+    typeof validDays !== "number" ||
+    !Number.isInteger(validDays) ||
+    validDays < 1 ||
+    validDays > MAX_OFFER_DAYS
+  )
+    return {
+      ok: false,
+      error: `مدة صلاحية العرض من 1 لـ ${MAX_OFFER_DAYS} يوم`,
+    };
+  if (note !== undefined && note !== null && typeof note !== "string")
+    return { ok: false, error: "الملاحظة لازم تكون نص" };
+  const text = typeof note === "string" ? note.trim() : "";
+  if (text.length > 300)
+    return { ok: false, error: "الملاحظة أطول من 300 حرف" };
+  return {
+    ok: true,
+    value: {
+      offer: Math.round(offer * 100) / 100,
+      validDays,
+      note: text || null,
+    },
+  };
+};
+
+const replyOf = (r: {
+  offer: number | null;
+  validDays: number | null;
+  note: string | null;
+  repliedAt: Date | null;
+}): QuoteReply | null =>
+  r.offer !== null && r.validDays !== null && r.repliedAt
+    ? {
+        offer: r.offer,
+        validDays: r.validDays,
+        note: r.note,
+        repliedAt: r.repliedAt.toISOString(),
+      }
+    : null;
+
+const replyCols = {
+  offer: quoteRequests.offer,
+  validDays: quoteRequests.validDays,
+  note: quoteRequests.note,
+  repliedAt: quoteRequests.repliedAt,
+};
+
 /** عرض سعر زي ما صاحب الشقة بيشوفه */
 export interface ProjectQuote {
   id: string;
@@ -36,6 +104,8 @@ export interface ProjectQuote {
   /** تقدير سقف لخامات المورد وقت الطلب */
   est: number;
   sentAt: string;
+  /** رد المورد (لو رد) */
+  reply: QuoteReply | null;
 }
 
 /** طلب زي ما المورد بيشوفه: رقم مرجعي وبنود وكميات بس */
@@ -45,6 +115,8 @@ export interface SupplierQuoteRequest {
   status: "wait" | "ok";
   sentAt: string;
   lines: QuoteLine[];
+  /** رده هو على الطلب (لو رد) */
+  reply: QuoteReply | null;
 }
 
 /** رقم قصير للطلب يتقال في التليفون */
@@ -76,6 +148,7 @@ export async function listQuotes(
       items: sql<number>`jsonb_array_length(${quoteRequests.lines})::int`,
       est: quoteRequests.est,
       sentAt: quoteRequests.sentAt,
+      ...replyCols,
     })
     .from(quoteRequests)
     .innerJoin(suppliers, eq(suppliers.id, quoteRequests.supplierId))
@@ -88,6 +161,7 @@ export async function listQuotes(
     items: r.items,
     est: r.est,
     sentAt: r.sentAt.toISOString(),
+    reply: replyOf(r),
   }));
 }
 
@@ -137,6 +211,11 @@ export async function requestQuotes(
             est: values.est,
             status: "wait",
             sentAt: values.sentAt,
+            // الكميات اتغيرت: الرد القديم مبقاش ينفع
+            offer: null,
+            validDays: null,
+            note: null,
+            repliedAt: null,
           },
         });
     }
@@ -159,6 +238,7 @@ export async function quoteRequestsForSupplier(
       status: quoteRequests.status,
       sentAt: quoteRequests.sentAt,
       lines: quoteRequests.lines,
+      ...replyCols,
     })
     .from(quoteRequests)
     .where(eq(quoteRequests.supplierId, supplierId))
@@ -170,5 +250,39 @@ export async function quoteRequestsForSupplier(
     status: r.status,
     sentAt: r.sentAt.toISOString(),
     lines: r.lines,
+    reply: replyOf(r),
   }));
+}
+
+/**
+ * المورد بيرد على طلب بعرض مؤكد (أو بيعدّل رده). الطلب بيبقى "عرض مؤكد".
+ * بيرجّع null لو الطلب مش متبعتله.
+ */
+export async function replyToQuote(
+  db: Db,
+  supplierId: string,
+  requestId: string,
+  reply: Omit<QuoteReply, "repliedAt">,
+): Promise<SupplierQuoteRequest | null> {
+  if (!isUuid(requestId)) return null;
+  const [row] = await db
+    .update(quoteRequests)
+    .set({ ...reply, status: "ok", repliedAt: new Date() })
+    .where(
+      and(
+        eq(quoteRequests.id, requestId),
+        eq(quoteRequests.supplierId, supplierId),
+      ),
+    )
+    .returning();
+  return row
+    ? {
+        id: row.id,
+        ref: quoteRef(row.id),
+        status: row.status,
+        sentAt: row.sentAt.toISOString(),
+        lines: row.lines,
+        reply: replyOf(row),
+      }
+    : null;
 }

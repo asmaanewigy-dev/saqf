@@ -7,7 +7,7 @@ import { priceStatus, TIER_NAME, todayIso } from "@saqf/engine";
 import { Logo } from "@/components/brand/Logo";
 import { Button, useToast } from "@/components/ui";
 import { changed, numText, readNumber } from "@/lib/adminForm";
-import { formatDateAr, formatDecimal, formatInt } from "@/lib/format";
+import { formatDateAr, formatDecimal, formatInt, offerEnds } from "@/lib/format";
 import { call } from "../admin/api";
 import s from "../admin/admin.module.css";
 
@@ -95,10 +95,13 @@ export default function SupplierPage() {
           {requests.length === 0 ? (
             <p className={s.hint}>لسه مفيش طلبات. لما عميل يطلب عرض سعر على منتجاتك، هيظهر هنا ببنوده وكمياته.</p>
           ) : (
-            <p className={s.hint}>كل طلب فيه البنود والكميات اللي العميل محتاجها منك بس. الرد بعرض السعر جاي قريب.</p>
+            <p className={s.hint}>
+              كل طلب فيه البنود والكميات اللي العميل محتاجها منك بس. رد بإجمالي سعر الخامات ومدة صلاحية العرض، والعميل هيشوفه على
+              طول.
+            </p>
           )}
           {requests.map((r) => (
-            <RequestCard key={r.id} request={r} />
+            <RequestCard key={r.id} request={r} refresh={refresh} />
           ))}
         </div>
       )}
@@ -198,7 +201,34 @@ function Field({ label, id, children }: { label: string; id: string; children: R
   );
 }
 
-function RequestCard({ request }: { request: SupplierQuoteRequest }) {
+function RequestCard({ request, refresh }: { request: SupplierQuoteRequest; refresh: () => Promise<void> }) {
+  const toast = useToast();
+  const id = (f: string) => `${request.id}-${f}`;
+  const [editing, setEditing] = useState(!request.reply);
+  const [f, setF] = useState({
+    offer: numText(request.reply?.offer),
+    validDays: numText(request.reply?.validDays ?? 7),
+    note: request.reply?.note ?? "",
+  });
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const send = async (e: FormEvent) => {
+    e.preventDefault();
+    const offer = readNumber(f.offer);
+    const validDays = readNumber(f.validDays);
+    if (offer === null || Number.isNaN(offer) || offer <= 0) return setError("اكتب إجمالي سعر العرض بالأرقام.");
+    if (validDays === null || Number.isNaN(validDays) || !Number.isInteger(validDays)) return setError("مدة الصلاحية عدد أيام.");
+    setBusy(true);
+    setError("");
+    const res = await call("POST", `/api/supplier/quotes/${request.id}`, { offer, validDays, note: f.note });
+    setBusy(false);
+    if (!res.ok) return setError(res.error);
+    toast(request.reply ? "اتعدّل العرض" : "اتبعت العرض للعميل");
+    setEditing(false);
+    await refresh();
+  };
+
   return (
     <section className={`${s.card} ${s.request}`} aria-label={`طلب رقم ${request.ref}`}>
       <div className={s.reqHead}>
@@ -232,6 +262,43 @@ function RequestCard({ request }: { request: SupplierQuoteRequest }) {
           </li>
         ))}
       </ul>
+      {request.reply && !editing ? (
+        <div className={s.replied}>
+          <span>
+            عرضك: <b className="n">{formatInt(request.reply.offer)}</b> ج.م · صالح لحد{" "}
+            {formatDateAr(offerEnds(request.reply.repliedAt, request.reply.validDays).toISOString())}
+            {request.reply.note && <small>{request.reply.note}</small>}
+          </span>
+          <button type="button" className={s.link} onClick={() => setEditing(true)}>
+            عدّل العرض
+          </button>
+        </div>
+      ) : (
+        <form className={s.form} onSubmit={send} noValidate aria-label={`رد على طلب ${request.ref}`}>
+          <div className={s.two}>
+            <div className={s.field}>
+              <label htmlFor={id("offer")}>إجمالي سعر الخامات (ج.م)</label>
+              <input id={id("offer")} className={`${s.input} n`} inputMode="decimal" value={f.offer} onChange={(e) => setF({ ...f, offer: e.target.value })} />
+            </div>
+            <div className={s.field}>
+              <label htmlFor={id("days")}>العرض صالح (يوم)</label>
+              <input id={id("days")} className={`${s.input} n`} inputMode="numeric" value={f.validDays} onChange={(e) => setF({ ...f, validDays: e.target.value })} />
+            </div>
+          </div>
+          <div className={s.field}>
+            <label htmlFor={id("note")}>ملاحظة للعميل (اختياري)</label>
+            <input id={id("note")} className={s.input} value={f.note} maxLength={300} placeholder="مثلاً: شامل النقل لحد الموقع" onChange={(e) => setF({ ...f, note: e.target.value })} />
+          </div>
+          {error && (
+            <p className={s.error} role="alert">
+              {error}
+            </p>
+          )}
+          <Button type="submit" variant="yellow" size="sm" disabled={busy}>
+            {busy ? "بنبعت…" : request.reply ? "ابعت العرض المعدّل" : "ابعت العرض"}
+          </Button>
+        </form>
+      )}
     </section>
   );
 }

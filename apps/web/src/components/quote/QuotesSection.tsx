@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Supplier, SupplierRequest } from "@saqf/engine";
 import { Button, Sheet, useToast } from "@/components/ui";
-import { formatDateAr, formatInt } from "@/lib/format";
+import { formatDateAr, formatInt, offerEnds } from "@/lib/format";
 import { useFlat } from "@/state/FlatProvider";
 import { api, type QuoteItem } from "@/state/sync";
 import s from "./quote.module.css";
@@ -40,15 +40,7 @@ export function QuotesSection({ bySup, suppliers }: { bySup: Record<string, Supp
         <section className={s.list} aria-label="عروض الموردين">
           <h2>عروض الموردين</h2>
           {quotes.map((q) => (
-            <div key={q.id} className={`${s.card} ${q.status === "wait" ? s.wait : ""}`}>
-              <div>
-                <b>{q.supplier.name}</b>
-                <small>
-                  {q.supplier.area} · <span className="n">{q.items}</span> بند · اتبعت {formatDateAr(q.sentAt)}
-                </small>
-              </div>
-              <span className={`${s.tag} ${q.status === "ok" ? s.ok : ""}`}>{q.status === "ok" ? "عرض مؤكد" : "مستني الرد"}</span>
-            </div>
+            <QuoteCard key={q.id} q={q} />
           ))}
         </section>
       )}
@@ -61,6 +53,7 @@ export function QuotesSection({ bySup, suppliers }: { bySup: Record<string, Supp
             bySup={bySup}
             suppliers={suppliers}
             sent={new Set(quotes.map((q) => q.supplier.code))}
+            replied={new Set(quotes.filter((q) => q.reply).map((q) => q.supplier.code))}
             signedIn={signedIn}
             onClose={() => setOpen(false)}
             onSent={setQuotes}
@@ -75,6 +68,7 @@ function RequestSheet({
   bySup,
   suppliers,
   sent,
+  replied,
   signedIn,
   onClose,
   onSent,
@@ -82,6 +76,7 @@ function RequestSheet({
   bySup: Record<string, SupplierRequest>;
   suppliers: Record<string, Supplier>;
   sent: Set<string>;
+  replied: Set<string>;
   signedIn: boolean;
   onClose: () => void;
   onSent: (q: QuoteItem[]) => void;
@@ -147,8 +142,12 @@ function RequestSheet({
                   <br />
                   <small>
                     <span className="n">{v.lines.length}</span> بند · خامات تقديرية <span className="n">{formatInt(v.est)}</span>
-                    {sent.has(code) && " · اتبعتله قبل كده"}
+                    {sent.has(code) && !replied.has(code) && " · اتبعتله قبل كده"}
                   </small>
+                  {replied.has(code) && pick.includes(code) && (
+                    <small className={s.warn}>رد عليك بعرض. لو بعتّله تاني، عرضه هيتلغي ويرد من جديد بالكميات الحالية.</small>
+                  )}
+                  {replied.has(code) && !pick.includes(code) && <small> · رد بعرض</small>}
                 </span>
               </label>
             );
@@ -163,6 +162,46 @@ function RequestSheet({
           </Button>
         </>
       )}
+    </div>
+  );
+}
+
+/** كارت عرض مورد: مستني الرد، أو العرض المؤكد بسعره وصلاحيته */
+function QuoteCard({ q }: { q: QuoteItem }) {
+  const head = (
+    <div>
+      <b>{q.supplier.name}</b>
+      <small>
+        {q.supplier.area} · <span className="n">{q.items}</span> بند ·{" "}
+        {q.reply ? `رد ${formatDateAr(q.reply.repliedAt)}` : `اتبعت ${formatDateAr(q.sentAt)}`}
+      </small>
+    </div>
+  );
+  if (!q.reply)
+    return (
+      <div className={`${s.card} ${s.wait}`}>
+        {head}
+        <span className={s.tag}>مستني الرد</span>
+      </div>
+    );
+  const ends = offerEnds(q.reply.repliedAt, q.reply.validDays);
+  const expired = ends.getTime() < Date.now();
+  return (
+    <div className={`${s.card} ${s.offer}`}>
+      <div className={s.offerHead}>
+        {head}
+        <span className={`${s.tag} ${expired ? "" : s.ok}`}>{expired ? "العرض انتهى" : "عرض مؤكد"}</span>
+      </div>
+      <div className={s.offerRow}>
+        <span>
+          <small>سعر الخامات في العرض</small>
+          <b className="n">{formatInt(q.reply.offer)}</b> ج.م
+        </span>
+        <span className={expired ? s.expired : s.muted}>
+          {expired ? "انتهى" : "صالح لحد"} {formatDateAr(ends.toISOString())}
+        </span>
+      </div>
+      {q.reply.note && <p className={s.note}>{q.reply.note}</p>}
     </div>
   );
 }
