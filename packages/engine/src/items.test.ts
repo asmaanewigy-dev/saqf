@@ -136,3 +136,33 @@ describe("villa spaces (#31)", () => {
     expect(storeyName(2)).toBe("الدور التاني");
   });
 });
+
+describe("shops and offices (#32)", () => {
+  const map = (items: Item[]) => Object.fromEntries(items.map((i) => [i.key, i.net])) as Partial<Record<ItemKey, number>>;
+
+  it("shop: suspended ceiling and a spot every 2 m²", () => {
+    const m = map(itemsFor(space({ type: "shop", L: 9, W: 6, doors: 1, windows: 0 }), { height: 4, status: "plastered" }));
+    expect(m.suspendedCeiling).toBeCloseTo(54);
+    expect(m.commercialLight).toBe(27);
+    expect(m.elecPoint).toBe(Math.ceil(54 / 5) + 2);
+    expect(m.ceiling).toBeUndefined();
+    expect(m.plaster).toBeUndefined();
+    expect(m.wallPaint).toBeCloseTo(30 * 4 - 0.9 * 2.1);
+  });
+
+  it("office: a panel every 3 m², and plaster when it's brick", () => {
+    const m = map(itemsFor(space({ type: "office", L: 4, W: 3, doors: 1, windows: 1 }), brick));
+    expect(m.commercialLight).toBe(4);
+    expect(m.plaster).toBeGreaterThan(0);
+    expect(m.elecPoint).toBe(5);
+  });
+
+  it("storefront: glass minus the doors, a door set each, and a shutter over the whole opening", () => {
+    const m = map(itemsFor(space({ type: "storefront", L: 6, W: 3.5, doors: 1, windows: 0 }), brick));
+    expect(m.glassFacade).toBeCloseTo(21 - 2.4);
+    expect(m.glassDoor).toBe(1);
+    expect(m.shutter).toBeCloseTo(21);
+    expect(m.plaster).toBeUndefined();
+    expect(map(itemsFor(space({ type: "storefront", L: 6, W: 3.5, doors: 0 }), brick)).glassDoor).toBeUndefined();
+  });
+});

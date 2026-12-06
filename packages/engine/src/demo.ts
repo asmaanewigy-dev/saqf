@@ -70,3 +70,38 @@ export const demoVilla = (): { project: Project; spaces: Space[] } => {
     ],
   };
 };
+
+/* محل تجريبي (تاسك #32): صالة عرض، مكتب صغير، حمام، بوفيه، وواجهة زجاج */
+export const demoShop = (): { project: Project; spaces: Space[] } => {
+  const sp = (id: string, type: Space["type"], name: string, L: number, W: number, doors: number, windows: number): Space => ({
+    id,
+    type,
+    name,
+    L,
+    W,
+    doors,
+    windows,
+    sel: {},
+    keep: false,
+    storey: 0,
+  });
+  return {
+    project: {
+      name: "محل سموحة",
+      floor: "الدور الأرضي",
+      height: 4,
+      status: "plastered",
+      level: "mid",
+      budget: 600000,
+      reserve: true,
+      kind: "commercial",
+    },
+    spaces: [
+      sp("c1", "shop", "صالة العرض", 9, 6, 1, 0),
+      sp("c2", "office", "المكتب", 4, 3, 1, 1),
+      sp("c3", "bath", "الحمام", 1.8, 1.5, 1, 1),
+      sp("c4", "kitchen", "البوفيه", 2.4, 1.8, 1, 0),
+      sp("c5", "storefront", "الواجهة الزجاج", 6, 3.5, 1, 0),
+    ],
+  };
+};

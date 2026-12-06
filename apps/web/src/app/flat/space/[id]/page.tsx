@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
-import { spaceStats } from "@/lib/spaceStats";
+import { SPECIAL_STATS, spaceStats } from "@/lib/spaceStats";
 import {
   geometry,
   spaceLines,
@@ -92,9 +92,7 @@ export default function RoomPage() {
           <Plan space={space} width={354} height={190} withDims />
         </div>
         <div className={s.stats}>
-          {space.type === "stairs" ||
-          space.type === "facade" ||
-          space.type === "roof" ? (
+          {SPECIAL_STATS.includes(space.type) ? (
             spaceStats(space, project.height).map(([k, v]) => (
               <div key={k}>
                 <small>{k}</small>

@@ -63,6 +63,10 @@ describe("space form", () => {
   it("only villas get stairs, facades and roofs, grouped by floor", () => {
     expect(typesFor("flat")).not.toContain("stairs");
     expect(typesFor("villa")).toEqual(expect.arrayContaining(["stairs", "facade", "roof"]));
+    expect(typesFor("villa")).not.toContain("shop");
+    // المحل: صالة ومكتب وواجهة زجاج، ومعاهم الحمام والبوفيه والطرقة، من غير أوض نوم
+    expect(typesFor("commercial")).toEqual(["shop", "office", "bath", "kitchen", "corridor", "storefront"]);
+    expect(typesFor("flat")).not.toContain("storefront");
     const groups = groupSpaces(
       [
         { id: "a", type: "roof", storey: 0 },

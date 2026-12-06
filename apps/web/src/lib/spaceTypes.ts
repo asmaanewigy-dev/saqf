@@ -14,16 +14,16 @@ export interface SpaceTypeInfo {
   labels?: Partial<Record<"L" | "W" | "doors" | "windows", string>>;
   /** حدود مختلفة عن الأوض (الواجهة والسطح أكبر) */
   limits?: Partial<Record<"L" | "W" | "doors" | "windows", { min: number; max: number; step?: number }>>;
-  /** للفلل بس */
-  villa?: boolean;
+  /** أنواع المشاريع اللي النوع ده بيتضاف فيها (لو مش موجود: الشقة والفيلا) */
+  kinds?: ProjectKind[];
 }
 
 export const SPACE_TYPES: Record<SpaceType, SpaceTypeInfo> = {
   reception: { name: "ريسبشن", hint: "أرضيات، دهانات، إنارة", defaultName: "الريسبشن", defaults: { L: 5, W: 4, doors: 1, windows: 2 }, glyph: "M8 24h12v-6H8z M26 12h10v12H26z" },
   bedroom: { name: "غرفة نوم", hint: "أرضيات، دهانات، وزرة", defaultName: "غرفة نوم", defaults: { L: 3.6, W: 3.2, doors: 1, windows: 1 }, glyph: "M8 10h16v14H8z M8 14h16" },
-  bath: { name: "حمام", hint: "عزل، تكسية، صحي", defaultName: "حمام", defaults: { L: 2.2, W: 1.6, doors: 1, windows: 1 }, glyph: "M7 8h10v10H7z M26 18h8v8h-8z" },
-  kitchen: { name: "مطبخ", hint: "تكسية، سباكة، برايز", defaultName: "المطبخ", defaults: { L: 3.2, W: 2.6, doors: 1, windows: 1 }, glyph: "M4 10h12v20" },
-  corridor: { name: "طرقة", hint: "أرضيات، دهانات", defaultName: "الطرقة", defaults: { L: 4, W: 1.2, doors: 0, windows: 0 }, glyph: "M6 17h32" },
+  bath: { name: "حمام", hint: "عزل، تكسية، صحي", defaultName: "حمام", defaults: { L: 2.2, W: 1.6, doors: 1, windows: 1 }, glyph: "M7 8h10v10H7z M26 18h8v8h-8z", kinds: ["flat", "villa", "commercial"] },
+  kitchen: { name: "مطبخ", hint: "تكسية، سباكة، برايز", defaultName: "المطبخ", defaults: { L: 3.2, W: 2.6, doors: 1, windows: 1 }, glyph: "M4 10h12v20", kinds: ["flat", "villa", "commercial"] },
+  corridor: { name: "طرقة", hint: "أرضيات، دهانات", defaultName: "الطرقة", defaults: { L: 4, W: 1.2, doors: 0, windows: 0 }, glyph: "M6 17h32", kinds: ["flat", "villa", "commercial"] },
   stairs: {
     name: "سلم",
     hint: "رخام، درابزين، دهانات",
@@ -32,7 +32,7 @@ export const SPACE_TYPES: Record<SpaceType, SpaceTypeInfo> = {
     glyph: "M6 28h8v-6h8v-6h8v-6h8",
     labels: { L: "عرض الدرجة", W: "طول بيت السلم" },
     limits: { L: { min: 1, max: 2 }, W: { min: 2, max: 8 }, doors: { min: 0, max: 0 } },
-    villa: true,
+    kinds: ["villa"],
   },
   facade: {
     name: "واجهة",
@@ -42,7 +42,7 @@ export const SPACE_TYPES: Record<SpaceType, SpaceTypeInfo> = {
     glyph: "M8 28V8h28v20 M13 13h5v5h-5z M26 13h5v5h-5z M19 28v-7h6v7",
     labels: { L: "عرض الواجهة", W: "ارتفاع الواجهة" },
     limits: { L: { min: 2, max: 30, step: 0.5 }, W: { min: 3, max: 20, step: 0.5 }, doors: { min: 0, max: 5 }, windows: { min: 0, max: 20 } },
-    villa: true,
+    kinds: ["villa"],
   },
   roof: {
     name: "سطح",
@@ -51,16 +51,62 @@ export const SPACE_TYPES: Record<SpaceType, SpaceTypeInfo> = {
     defaults: { L: 12, W: 10, doors: 1, windows: 0 },
     glyph: "M6 24h32 M6 24v-6 M38 24v-6 M6 28h32",
     limits: { L: { min: 2, max: 30, step: 0.5 }, W: { min: 2, max: 30, step: 0.5 }, windows: { min: 0, max: 0 } },
-    villa: true,
+    kinds: ["villa"],
+  },
+  shop: {
+    name: "صالة محل",
+    hint: "سقف معلق، إنارة سبوتات",
+    defaultName: "صالة العرض",
+    defaults: { L: 8, W: 5, doors: 1, windows: 0 },
+    glyph: "M8 26h28 M10 12h24 M14 12v4 M22 12v4 M30 12v4",
+    limits: { L: { min: 2, max: 30, step: 0.5 }, W: { min: 2, max: 30, step: 0.5 } },
+    kinds: ["commercial"],
+  },
+  office: {
+    name: "مكتب",
+    hint: "سقف معلق، بانل LED، داتا",
+    defaultName: "المكتب",
+    defaults: { L: 4, W: 3.5, doors: 1, windows: 1 },
+    glyph: "M8 22h16 M10 22v5 M22 22v5 M28 10h8v8h-8z",
+    kinds: ["commercial"],
+  },
+  storefront: {
+    name: "واجهة زجاج",
+    hint: "زجاج سيكوريت، باب، صاج",
+    defaultName: "الواجهة الزجاج",
+    defaults: { L: 6, W: 3.5, doors: 1, windows: 0 },
+    glyph: "M6 28V8h32v20 M18 28V14h8v14 M6 8l4-4h24l4 4",
+    labels: { L: "عرض الواجهة", W: "ارتفاع الواجهة", doors: "أبواب زجاج" },
+    limits: { L: { min: 1, max: 20, step: 0.5 }, W: { min: 2.4, max: 6 }, doors: { min: 0, max: 4 }, windows: { min: 0, max: 0 } },
+    kinds: ["commercial"],
   },
   balcony: { name: "بلكونة", hint: "أرضيات، إنارة", defaultName: "البلكونة", defaults: { L: 3, W: 1.2, doors: 1, windows: 0 }, glyph: "M6 24h32 M12 24v-6 M20 24v-6 M28 24v-6" },
 };
 
-export const SPACE_TYPE_ORDER: SpaceType[] = ["reception", "bedroom", "bath", "kitchen", "corridor", "balcony", "stairs", "facade", "roof"];
+export const SPACE_TYPE_ORDER: SpaceType[] = [
+  "shop",
+  "office",
+  "reception",
+  "bedroom",
+  "bath",
+  "kitchen",
+  "corridor",
+  "balcony",
+  "stairs",
+  "facade",
+  "roof",
+  "storefront",
+];
 
-/** الأنواع اللي تتضاف حسب نوع المشروع: السلم والواجهة والسطح للفلل بس */
+/** الأنواع اللي تتضاف حسب نوع المشروع (السلم والواجهة والسطح للفلل، والمحل والمكتب والواجهة الزجاج للتجاري) */
 export const typesFor = (kind: ProjectKind = "flat") =>
-  SPACE_TYPE_ORDER.filter((t) => kind === "villa" || !SPACE_TYPES[t].villa);
+  SPACE_TYPE_ORDER.filter((t) => (SPACE_TYPES[t].kinds ?? ["flat", "villa"]).includes(kind));
+
+/** اسم المشروع حسب نوعه: "الشقة" / "الفيلا" / "المحل" */
+export const kindNoun = (kind: ProjectKind | undefined) => (kind === "villa" ? "الفيلا" : kind === "commercial" ? "المحل" : "الشقة");
+
+/** "للشقة" / "للفيلا" / "للمحل" (ل + ال = لل) */
+export const forKind = (kind: ProjectKind | undefined) => kindNoun(kind).replace(/^ال/, "لل");
 
 /** أسامي الأدوار القصيرة للاختيار */
 const STOREY_SHORT: Record<number, string> = { [-1]: "بدروم", 0: "أرضي", 1: "أول", 2: "تاني", 3: "تالت", 4: "رابع" };

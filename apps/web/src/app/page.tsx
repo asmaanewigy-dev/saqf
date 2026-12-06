@@ -53,9 +53,9 @@ export default function Splash() {
         <Link href="/flat?demo=1" className={`${btn.btn} ${btn.outline} ${btn.onHero}`}>
           جرّب بشقة تجريبية
         </Link>
-        <Link href="/flat?demo=villa" className={s.login}>
-          أو جرّب بفيلا تجريبية بدورين
-        </Link>
+        <p className={s.login}>
+          أو جرّب <Link href="/flat?demo=villa">بفيلا بدورين</Link> أو <Link href="/flat?demo=shop">بمحل تجاري</Link>
+        </p>
         <Link href="/login" className={s.login}>
           عندك حساب؟ سجّل دخول
         </Link>

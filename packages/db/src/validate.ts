@@ -41,8 +41,11 @@ const SPACE_TYPES: readonly SpaceType[] = [
   "stairs",
   "facade",
   "roof",
+  "shop",
+  "office",
+  "storefront",
 ];
-const KINDS: readonly ProjectKind[] = ["flat", "villa"];
+const KINDS: readonly ProjectKind[] = ["flat", "villa", "commercial"];
 const STATUSES: readonly BuildingStatus[] = ["brick", "plastered"];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

@@ -158,7 +158,7 @@ export function EstimateNotes() {
 /** سطر الشقة تحت العنوان (نوع التشطيب والارتفاع) */
 export const flatMeta = (p: Pick<Project, "status" | "height" | "kind">) =>
   [
-    p.kind === "villa" ? "فيلا" : null,
+    p.kind === "villa" ? "فيلا" : p.kind === "commercial" ? "محل أو مكتب" : null,
     p.status === "brick" ? "طوب أحمر" : "محارة جاهزة",
     `${p.kind === "villa" ? "ارتفاع الدور" : "ارتفاع"} ${p.height} م`,
   ]

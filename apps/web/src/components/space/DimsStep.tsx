@@ -93,9 +93,9 @@ export function DimsStep({
           <p className={s.note}>
             عدد الدرج من ارتفاع الدور <span className="n">{formatDecimal(project.height)}</span> م + 20 سم بلاطة، والدرجة 17 سم.
           </p>
-        ) : form.type !== "facade" && form.type !== "roof" ? (
+        ) : form.type !== "facade" && form.type !== "roof" && form.type !== "storefront" ? (
           <p className={s.note}>
-            ارتفاع السقف <span className="n">{formatDecimal(project.height)}</span> م من إعدادات الشقة.
+            ارتفاع السقف <span className="n">{formatDecimal(project.height)}</span> م من الإعدادات.
           </p>
         ) : null}
       </div>

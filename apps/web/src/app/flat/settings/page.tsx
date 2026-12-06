@@ -18,6 +18,7 @@ import {
   DEFAULT_FLAT_NAME,
   stepHeight,
 } from "@/lib/settings";
+import { kindNoun } from "@/lib/spaceTypes";
 import { AccountCard } from "@/components/account/AccountCard";
 import { useFlat } from "@/state/FlatProvider";
 import s from "./settings.module.css";
@@ -30,6 +31,7 @@ const STATUS_OPTIONS = [
 const KIND_OPTIONS = [
   ["flat", "شقة"],
   ["villa", "فيلا أو بيت"],
+  ["commercial", "محل أو مكتب"],
 ] as const satisfies readonly (readonly [ProjectKind, string])[];
 
 const LEVEL_OPTIONS = (["eco", "mid", "lux"] as const).map(
@@ -64,7 +66,7 @@ export default function SettingsPage() {
 
   return (
     <div className={s.page}>
-      <h1 className={s.title}>إعدادات الشقة</h1>
+      <h1 className={s.title}>إعدادات {kindNoun(project.kind)}</h1>
 
       <AccountCard />
 
@@ -100,6 +102,11 @@ export default function SettingsPage() {
         {project.kind === "villa" && (
           <p className={s.hint}>
             في الفيلا كل حيز بيبقى في دور، وتقدر تضيف السلم والواجهات والسطح.
+          </p>
+        )}
+        {project.kind === "commercial" && (
+          <p className={s.hint}>
+            في المحل أو المكتب بتضيف صالة عرض أو مكتب (بسقف معلق وإنارة تجارية)، وواجهة زجاج بباب وصاج.
           </p>
         )}
       </div>

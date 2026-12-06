@@ -38,3 +38,4 @@
 
 .actions { display: flex; flex-direction: column; gap: 12px; }
 .login { text-align: center; color: var(--hero-muted); font-size: 14px; padding: 6px 0; }
+.login a { color: #fff; font-weight: 600; }

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { OUTDOOR_TYPES, savings, spaceTotal, stalePrices, todayIso, totals, unavailableChoices, usableBudget } from "@saqf/engine";
-import { groupSpaces } from "@/lib/spaceTypes";
+import { forKind, groupSpaces } from "@/lib/spaceTypes";
 import { Plan } from "@/components/plan/Plan";
 import { Icon } from "@/components/ui";
 import ui from "@/components/ui/ui.module.css";
@@ -67,7 +67,7 @@ export default function FlatHome() {
 
       <section className={s.hero} aria-label="التكلفة التقديرية">
         <div className={s.bar}>
-          <span className={s.heroLabel}>التكلفة التقديرية {project.kind === "villa" ? "للفيلا" : "للشقة"}</span>
+          <span className={s.heroLabel}>التكلفة التقديرية {forKind(project.kind)}</span>
           <Link href="/flat/budget" className={s.heroLink}>
             عدّل السقف
           </Link>

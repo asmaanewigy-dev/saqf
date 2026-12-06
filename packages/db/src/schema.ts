@@ -41,8 +41,11 @@ export const spaceTypeEnum = pgEnum("space_type", [
   "stairs",
   "facade",
   "roof",
+  "shop",
+  "office",
+  "storefront",
 ]);
-export const projectKindEnum = pgEnum("project_kind", ["flat", "villa"]);
+export const projectKindEnum = pgEnum("project_kind", ["flat", "villa", "commercial"]);
 export const buildingStatusEnum = pgEnum("building_status", [
   "brick",
   "plastered",
@@ -239,7 +242,7 @@ export const projects = pgTable(
     /** سقف الميزانية بالجنيه */
     budget: integer("budget").notNull(),
     reserve: boolean("reserve").notNull().default(true),
-    /** شقة ولا فيلا (تاسك #31) */
+    /** شقة، فيلا (تاسك #31)، أو محل/مكتب (تاسك #32) */
     kind: projectKindEnum("kind").notNull().default("flat"),
     /** لينك المشاركة (للقراية بس). null = الشقة مش متشاركة */
     shareToken: text("share_token").unique(),

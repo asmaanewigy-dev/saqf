@@ -19,13 +19,16 @@ export type SpaceType =
   | "balcony"
   | "stairs"
   | "facade"
-  | "roof";
+  | "roof"
+  | "shop"
+  | "office"
+  | "storefront";
 
-/** أحياز من بره المبنى: مش تبع دور معين */
-export const OUTDOOR_TYPES: readonly SpaceType[] = ["facade", "roof"];
+/** أحياز من بره المبنى: مش تبع دور معين، ومش داخلة في مساحة الأرضيات */
+export const OUTDOOR_TYPES: readonly SpaceType[] = ["facade", "roof", "storefront"];
 
-/** نوع المشروع: شقة، ولا فيلا أو بيت بأكتر من دور */
-export type ProjectKind = "flat" | "villa";
+/** نوع المشروع: شقة، أو فيلا/بيت بأكتر من دور، أو محل/مكتب (تشطيب تجاري، تاسك #32) */
+export type ProjectKind = "flat" | "villa" | "commercial";
 
 /** الأدوار المسموحة: من البدروم (−1) لحد الدور الرابع */
 export const STOREY_MIN = -1;

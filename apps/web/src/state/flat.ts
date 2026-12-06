@@ -1,6 +1,7 @@
 import {
   demoProject,
   demoSpaces,
+  demoShop,
   demoVilla,
   type ProjectKind,
   type Project,
@@ -28,7 +29,7 @@ const withUuids = (spaces: Space[]) =>
   spaces.map((s) => (isUuid(s.id) ? s : { ...s, id: uuid() }));
 
 export const demoFlat = (kind: ProjectKind = "flat"): Flat => {
-  const demo = kind === "villa" ? demoVilla() : { project: demoProject(), spaces: demoSpaces() };
+  const demo = kind === "villa" ? demoVilla() : kind === "commercial" ? demoShop() : { project: demoProject(), spaces: demoSpaces() };
   return { project: demo.project, spaces: withUuids(demo.spaces), quotes: {}, dirty: true };
 };
 

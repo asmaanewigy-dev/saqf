@@ -1,8 +1,10 @@
 import {
   geometry,
+  GLASS_DOOR,
   HANDRAIL_PER_STEP,
   stairSteps,
   type Space,
+  type SpaceType,
 } from "@saqf/engine";
 import { formatDecimal } from "./format";
 
@@ -28,6 +30,14 @@ export function spaceStats(space: Space, height: number): [string, string][] {
           `${formatDecimal(Math.max(0, space.L * space.W - g.doorA - g.winA))} m²`,
         ],
       ];
+    case "storefront": {
+      const doors = space.doors * GLASS_DOOR.width * GLASS_DOOR.height;
+      return [
+        ["الواجهة", `${formatDecimal(space.L * space.W)} m²`],
+        ["زجاج صافي", `${formatDecimal(Math.max(0, space.L * space.W - doors))} m²`],
+        ["أبواب", String(space.doors)],
+      ];
+    }
     case "roof":
       return [
         ["السطح", `${formatDecimal(g.A)} m²`],
@@ -41,3 +51,6 @@ export function spaceStats(space: Space, height: number): [string, string][] {
       ];
   }
 }
+
+/** الأنواع اللي أرقامها مختلفة عن الأوض (أرضية/حوائط/سقف) */
+export const SPECIAL_STATS: readonly SpaceType[] = ["stairs", "facade", "roof", "storefront"];

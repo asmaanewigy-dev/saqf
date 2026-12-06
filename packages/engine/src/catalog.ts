@@ -276,4 +276,61 @@ export const DEMO_CATALOG: Catalog = {
       { tier: "lux", name: "بورسلين خارجي مانع للانزلاق", sup: "s1", price: 470, date: "2026-11-02" },
     ],
   },
+  suspendedCeiling: {
+    name: "أسقف معلقة",
+    unit: "م²",
+    labor: 120,
+    waste: 0.08,
+    group: "تشطيب تجاري",
+    options: [
+      { tier: "eco", name: "بلاطات معدنية 60×60", sup: "s5", price: 260, date: "2026-11-01" },
+      { tier: "mid", name: "جبس بورد + معجون ودهان", sup: "s5", price: 380, date: "2026-11-01" },
+      { tier: "lux", name: "جبس بورد مقاوم للحريق + أكوستيك", sup: "s5", price: 620, date: "2026-11-01" },
+    ],
+  },
+  commercialLight: {
+    name: "إنارة تجارية",
+    unit: "عدد",
+    labor: 120,
+    group: "تشطيب تجاري",
+    options: [
+      { tier: "eco", name: "بانل LED 60×60", sup: "s3", price: 650, date: "2026-11-05" },
+      { tier: "mid", name: "سبوت LED مدفون + درايفر", sup: "s3", price: 1100, date: "2026-11-05" },
+      { tier: "lux", name: "تراك لايت مستورد", sup: "s3", price: 2400, date: "2026-11-05" },
+    ],
+  },
+  glassFacade: {
+    name: "واجهة زجاج",
+    unit: "م²",
+    labor: 350,
+    waste: 0.03,
+    group: "تشطيب تجاري",
+    options: [
+      { tier: "eco", name: "زجاج 8 مم على قطاع ألوميتال", sup: "s5", price: 1800, date: "2026-11-01" },
+      { tier: "mid", name: "سيكوريت 10 مم سيستم", sup: "s5", price: 2900, date: "2026-11-01" },
+      { tier: "lux", name: "زجاج دبل سيكوريت عازل", sup: "s5", price: 4600, date: "2026-11-01" },
+    ],
+  },
+  glassDoor: {
+    name: "باب زجاج",
+    unit: "طقم",
+    labor: 1200,
+    group: "تشطيب تجاري",
+    options: [
+      { tier: "eco", name: "باب سيكوريت 10 مم بمفصلات", sup: "s5", price: 9000, date: "2026-11-01" },
+      { tier: "mid", name: "باب سيكوريت + مفصلة أرضية", sup: "s5", price: 15000, date: "2026-11-01" },
+      { tier: "lux", name: "باب سحاب أوتوماتيك", sup: "s5", price: 65000, date: "2026-11-01" },
+    ],
+  },
+  shutter: {
+    name: "باب صاج (رولينج)",
+    unit: "م²",
+    labor: 250,
+    group: "تشطيب تجاري",
+    options: [
+      { tier: "eco", name: "صاج مجلفن يدوي", sup: "s5", price: 1100, date: "2026-11-01" },
+      { tier: "mid", name: "صاج مجلفن بموتور", sup: "s5", price: 1700, date: "2026-11-01" },
+      { tier: "lux", name: "ألومنيوم معزول بموتور وريموت", sup: "s5", price: 2900, date: "2026-11-01" },
+    ],
+  },
 };

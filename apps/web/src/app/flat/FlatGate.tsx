@@ -6,13 +6,13 @@ import { useFlat } from "@/state/FlatProvider";
 
 /**
  * بيجهز الشقة قبل ما الشاشات تظهر:
- * ?demo=1 بيحمّل الشقة التجريبية (و ?demo=villa الفيلا التجريبية) مرة واحدة ويشيل الـ ?demo=1 من العنوان،
+ * ?demo=1 بيحمّل الشقة التجريبية (و ?demo=villa الفيلا، و ?demo=shop المحل) مرة واحدة ويشيل الـ ?demo=1 من العنوان،
  * ولو مفيش شقة محفوظة بيبدأ شقة جديدة فاضية.
  */
 function Gate({ children }: { children: ReactNode }) {
   const { flat, ready, loadDemo, startNew } = useFlat();
   const demo = useSearchParams().get("demo");
-  const wantsDemo = demo === "1" || demo === "villa";
+  const wantsDemo = demo === "1" || demo === "villa" || demo === "shop";
   const handled = useRef(false);
   const [settled, setSettled] = useState(false);
 
@@ -20,7 +20,7 @@ function Gate({ children }: { children: ReactNode }) {
     if (!ready || handled.current) return;
     handled.current = true;
     if (wantsDemo) {
-      loadDemo(demo === "villa" ? "villa" : "flat");
+      loadDemo(demo === "villa" ? "villa" : demo === "shop" ? "commercial" : "flat");
       window.history.replaceState(null, "", window.location.pathname);
     } else if (!flat) {
       startNew();

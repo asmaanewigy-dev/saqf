@@ -20,7 +20,12 @@ export type ItemKey =
   | "handrail"
   | "facadeFinish"
   | "roofInsulation"
-  | "roofTile";
+  | "roofTile"
+  | "suspendedCeiling"
+  | "commercialLight"
+  | "glassFacade"
+  | "glassDoor"
+  | "shutter";
 
 /** بند في حيز: الكمية الصافية قبل الهالك، وطريقة حسابها */
 export interface Item {
@@ -50,6 +55,13 @@ export const HANDRAIL_PER_STEP = 0.35;
 export const PARAPET_HEIGHT = 1;
 /** ارتفاع العزل على سور السطح بالمتر */
 export const ROOF_WATERPROOF_UPSTAND = 0.3;
+
+/** باب الواجهة الزجاج: 100 × 240 سم */
+export const GLASS_DOOR = { width: 1, height: 2.4 } as const;
+/** إنارة المحل: سبوت لكل 2 م² (عرض البضاعة محتاج إضاءة أعلى) */
+export const SHOP_LIGHT_AREA = 2;
+/** إنارة المكتب: بانل لكل 3 م² */
+export const OFFICE_LIGHT_AREA = 3;
 
 /** عدد درجات السلم من دور للي فوقه */
 export const stairSteps = (height: number) => Math.ceil((height + SLAB_THICKNESS) / STAIR_RISE - 1e-9);
@@ -117,6 +129,33 @@ export function itemsFor(space: Space, project: ProjectSettings): Item[] {
     case "balcony": {
       add("floorTile", g.A, "الطول × العرض");
       add("elecPoint", 2, "إنارة + بريزة");
+      break;
+    }
+    case "shop":
+    case "office": {
+      const shop = space.type === "shop";
+      const per = shop ? SHOP_LIGHT_AREA : OFFICE_LIGHT_AREA;
+      plaster();
+      add("floorTile", g.A, "الطول × العرض");
+      add("skirting", g.P - space.doors * OPENINGS.door.width, "المحيط − عرض الأبواب");
+      add("wallPaint", g.wallsNet, "المحيط × الارتفاع − الفتحات");
+      add("suspendedCeiling", g.A, "مساحة السقف");
+      add("commercialLight", Math.ceil(g.A / per), `وحدة إنارة كل ${per} م²`);
+      add(
+        "elecPoint",
+        shop ? Math.ceil(g.A / 5) + 2 : Math.ceil(g.A / 4) + 2,
+        shop ? "برايز عرض + مفاتيح" : "برايز + داتا + مفاتيح",
+      );
+      break;
+    }
+    case "storefront": {
+      // L = عرض الواجهة، W = ارتفاعها. الأبواب أبواب زجاج جوه الواجهة
+      const front = space.L * space.W;
+      const doorA = space.doors * GLASS_DOOR.width * GLASS_DOOR.height;
+      add("glassFacade", Math.max(0, front - doorA), "عرض × ارتفاع الواجهة − الأبواب");
+      add("glassDoor", space.doors, "طقم لكل باب");
+      add("shutter", front, "عرض × ارتفاع الواجهة (باب الصاج بيقفل الفتحة كلها)");
+      add("elecPoint", 2, "إنارة يافطة + بريزة");
       break;
     }
     case "stairs": {
