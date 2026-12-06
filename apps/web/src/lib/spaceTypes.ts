@@ -1,4 +1,4 @@
-import { OUTDOOR_TYPES, STOREY_MAX, STOREY_MIN, storeyName, type ProjectKind, type Space, type SpaceType } from "@saqf/engine";
+import { OUTDOOR_TYPES, type Extra, STOREY_MAX, STOREY_MIN, storeyName, type ProjectKind, type Space, type SpaceType } from "@saqf/engine";
 
 export interface SpaceTypeInfo {
   name: string;
@@ -148,3 +148,10 @@ export function groupSpaces<S extends Pick<Space, "type" | "storey">>(spaces: S[
 /** اسم الدور جنب الحيز (في الفيلا بس) */
 export const spaceWhere = (sp: Pick<Space, "type" | "storey">, kind: ProjectKind | undefined) =>
   hasStorey(kind, sp.type) ? storeyName(sp.storey ?? 0) : null;
+
+/** وصف كل بند إضافي في الإعدادات (تاسك #33) */
+export const EXTRA_HINT: Record<Extra, string> = {
+  openings: "باب لكل باب في الحيز، وشبابيك ألوميتال بمقاسها (وباب البلكونة ألوميتال).",
+  ac: "جهاز 1.5 حصان لكل 20 م² في الريسبشن والأوض والمكاتب والمحلات.",
+  kitchen: "دواليب أرضي ومعلّق على نص محيط المطبخ، بالرخامة.",
+};

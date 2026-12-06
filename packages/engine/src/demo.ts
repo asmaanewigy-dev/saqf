@@ -15,6 +15,7 @@ export const demoProject = (): Project => ({
   budget: 250000,
   reserve: true,
   kind: "flat",
+  extras: [],
 });
 
 export const demoSpaces = (): Space[] => [
@@ -54,6 +55,7 @@ export const demoVilla = (): { project: Project; spaces: Space[] } => {
       budget: 1200000,
       reserve: true,
       kind: "villa",
+      extras: ["openings", "ac", "kitchen"],
     },
     spaces: [
       sp("v1", 0, "reception", "الريسبشن", 7, 5, 2, 3),
@@ -95,6 +97,7 @@ export const demoShop = (): { project: Project; spaces: Space[] } => {
       budget: 600000,
       reserve: true,
       kind: "commercial",
+      extras: ["openings", "ac"],
     },
     spaces: [
       sp("c1", "shop", "صالة العرض", 9, 6, 1, 0),

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { and, asc, count, desc, eq, inArray, max } from "drizzle-orm";
-import type { Project, Space, Tier } from "@saqf/engine";
+import type { Extra, Project, Space, Tier } from "@saqf/engine";
 import type { Db } from "./client";
 import { projects, spaceSelections, spaces, users } from "./schema";
 import { isUuid } from "./validate";
@@ -174,6 +174,7 @@ export async function getProject(
       budget: p.budget,
       reserve: p.reserve,
       kind: p.kind,
+      extras: p.extras as Extra[],
     },
     spaces: spaceRows.map((s) => ({
       id: s.id,

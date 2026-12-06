@@ -1,9 +1,11 @@
 import {
   DEMO_CATALOG,
   TIERS,
+  EXTRAS,
   STOREY_MAX,
   STOREY_MIN,
   type BuildingStatus,
+  type Extra,
   type Project,
   type ProjectKind,
   type Space,
@@ -108,6 +110,10 @@ const PROJECT_FIELDS = {
   budget: (v: unknown) => num(v, "الميزانية", LIMITS.budget, true),
   reserve: (v: unknown) => bool(v, "الاحتياطي"),
   kind: (v: unknown) => oneOf(v, KINDS, "نوع المشروع"),
+  extras: (v: unknown): Extra[] => {
+    if (!Array.isArray(v)) return bad("البنود الإضافية لازم تكون لستة");
+    return [...new Set(v.map((x) => oneOf(x, EXTRAS, "البند الإضافي")))];
+  },
 } satisfies { [K in keyof Project]-?: (v: unknown) => NonNullable<Project[K]> };
 
 const projectFrom = (v: unknown, partial: boolean): Partial<Project> => {
@@ -119,6 +125,10 @@ const projectFrom = (v: unknown, partial: boolean): Partial<Project> => {
       if (partial) continue;
       if (key === "kind") {
         out.kind = "flat";
+        continue;
+      }
+      if (key === "extras") {
+        out.extras = [];
         continue;
       }
       bad(`بيانات الشقة ناقصة: ${key}`);

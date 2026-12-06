@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { stalePrices, supplierRequests, TIER_NAME, todayIso } from "@saqf/engine";
+import { EXTRAS, stalePrices, supplierRequests, TIER_NAME, todayIso } from "@saqf/engine";
 import { EstimateNotes, EstimateSheet } from "@/components/estimate/EstimateSheet";
 import { PdfButton } from "@/components/estimate/PdfButton";
 import { ShareButton } from "@/components/estimate/ShareButton";
@@ -86,7 +86,13 @@ export default function EstimatePage() {
         </div>
       )}
 
-      <EstimateNotes />
+      <EstimateNotes extras={project.extras} />
+      {(project.extras?.length ?? 0) < EXTRAS.length && (
+        <p className={`${s.noPrint} ${s.extrasHint}`}>
+          عايز تحسب الأبواب والشبابيك أو التكييفات أو المطبخ الخشب؟{" "}
+          <Link href="/flat/settings#extras">شغّلها من الإعدادات</Link>
+        </p>
+      )}
 
       <div className={`${s.noPrint} ${s.actions}`}>
         <PdfButton name={project.name} onError={() => toast("الطباعة مش متاحة هنا")} />

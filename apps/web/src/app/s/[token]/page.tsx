@@ -67,7 +67,7 @@ export default async function SharedEstimate({ params }: Props) {
       ) : (
         <EstimateSheet project={project} spaces={spaces} quotes={quotes} catalog={catalog} suppliers={suppliers} today={todayIso()} />
       )}
-      <EstimateNotes />
+      <EstimateNotes extras={shared.project.extras} />
 
       <div className={s.actions}>
         <PdfButton name={shared.project.name} />

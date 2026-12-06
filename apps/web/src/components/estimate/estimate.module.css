@@ -40,3 +40,5 @@
 .stale li small { font-size: 12px; }
 .actions { display: flex; gap: 10px; flex-wrap: wrap; }
 .actions > * { flex: 1; }
+.extrasHint { font-size: 13.5px; color: var(--muted); margin: 0; }
+.extrasHint a { color: var(--blue); font-weight: 600; }

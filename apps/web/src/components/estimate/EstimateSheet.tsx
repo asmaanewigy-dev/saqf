@@ -1,4 +1,4 @@
-import { spaceLines, totals, type Catalog, type Project, type Quotes, type Space, type Supplier } from "@saqf/engine";
+import { EXTRA_NAME, EXTRAS, spaceLines, totals, type Catalog, type Extra, type Project, type Quotes, type Space, type Supplier } from "@saqf/engine";
 import { PriceDate } from "@/components/price/PriceDate";
 import { Card } from "@/components/ui";
 import { formatDecimal, formatInt } from "@/lib/format";
@@ -141,14 +141,18 @@ export function EstimateSheet({
 }
 
 /** الافتراضات والاستثناءات اللي المقايسة مبنية عليها */
-export function EstimateNotes() {
+export function EstimateNotes({ extras = [] }: { extras?: Extra[] }) {
+  const left = EXTRAS.filter((x) => !extras.includes(x)).map((x) => EXTRA_NAME[x]);
   return (
     <Card>
       <b>الافتراضات والاستثناءات</b>
       <ul className={s.notes}>
         <li>كمية الشراء = الصافي + الهالك، مقرّبة لأقرب كرتونة كاملة.</li>
         <li>الأبواب 90×210 سم، شبابيك الغرف 150×120، شباك الحمام 60×60، وبتتخصم بالكامل.</li>
-        <li>غير شامل: الأبواب والشبابيك، المطبخ الخشب، التكييفات، الإشراف الهندسي، الضرائب.</li>
+        {extras.includes("openings") && <li>الأبواب 90×210 سم بالحلق، والشبابيك ألوميتال بنفس مقاساتها.</li>}
+        {extras.includes("ac") && <li>التكييف: جهاز 1.5 حصان لكل 20 م²، شامل التأسيس والتركيب.</li>}
+        {extras.includes("kitchen") && <li>المطبخ: دواليب أرضي ومعلّق على نص محيط المطبخ، بالرخامة.</li>}
+        <li>غير شامل: {[...left, "الإشراف الهندسي", "الضرائب"].join("، ")}.</li>
         <li>المقايسة تقديرية ولازم مراجعة مهندس قبل التعاقد.</li>
       </ul>
     </Card>

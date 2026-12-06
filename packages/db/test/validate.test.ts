@@ -50,10 +50,11 @@ describe("validation", () => {
   });
 
   it("old flats without a kind or floors are still accepted (#31)", () => {
-    const { kind: _k, ...project } = demoProject();
+    const { kind: _k, extras: _e, ...project } = demoProject();
     const spaces = withUuids().map(({ storey: _s, ...sp }) => sp);
     const r = parseFlat({ project, spaces });
     expect(r.ok && r.value.project.kind).toBe("flat");
+    expect(r.ok && r.value.project.extras).toEqual([]);
     expect(r.ok && r.value.spaces.every((sp) => sp.storey === 0)).toBe(true);
     const villa = demoVilla();
     const v = parseFlat({ project: villa.project, spaces: villa.spaces.map((sp) => ({ ...sp, id: randomUUID() })) });
@@ -112,5 +113,8 @@ describe("validation", () => {
     expect(err(parseSpacePatch({ L: 31 }))).toBe("الطول لازم يكون بين 1 و 30");
     expect(parseSpacePatch({ storey: -1 })).toEqual({ ok: true, value: { storey: -1 } });
     expect(err(parseProjectPatch({ kind: "tower" }))).toBe("نوع المشروع مش من القيم المسموحة");
+    expect(parseProjectPatch({ extras: ["ac", "ac", "kitchen"] })).toEqual({ ok: true, value: { extras: ["ac", "kitchen"] } });
+    expect(err(parseProjectPatch({ extras: ["jacuzzi"] }))).toBe("البند الإضافي مش من القيم المسموحة");
+    expect(err(parseProjectPatch({ extras: "ac" }))).toBe("البنود الإضافية لازم تكون لستة");
   });
 });

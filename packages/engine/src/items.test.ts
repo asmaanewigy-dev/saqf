@@ -166,3 +166,38 @@ describe("shops and offices (#32)", () => {
     expect(map(itemsFor(space({ type: "storefront", L: 6, W: 3.5, doors: 0 }), brick)).glassDoor).toBeUndefined();
   });
 });
+
+describe("extra items the user opts into (#33)", () => {
+  const map = (items: Item[]) => Object.fromEntries(items.map((i) => [i.key, i.net])) as Partial<Record<ItemKey, number>>;
+  const all = { ...brick, extras: ["openings", "ac", "kitchen"] as const };
+
+  it("are left out unless chosen", () => {
+    const m = map(itemsFor(space({ type: "bedroom" }), brick));
+    expect(m.interiorDoor).toBeUndefined();
+    expect(m.acUnit).toBeUndefined();
+    expect(map(itemsFor(space({ type: "kitchen" }), { ...brick, extras: ["ac"] })).kitchenCabinet).toBeUndefined();
+  });
+
+  it("doors, windows and an AC unit for every 20 m²", () => {
+    const m = map(itemsFor(space({ type: "reception", L: 6.5, W: 4.5, doors: 1, windows: 2 }), { ...all, extras: [...all.extras] }));
+    expect(m.interiorDoor).toBe(1);
+    expect(m.aluWindow).toBeCloseTo(2 * 1.5 * 1.2);
+    expect(m.acUnit).toBe(2);
+    const bath = map(itemsFor(space({ type: "bath", L: 2, W: 1.5, doors: 1, windows: 1 }), { ...all, extras: [...all.extras] }));
+    expect(bath.aluWindow).toBeCloseTo(0.36);
+    expect(bath.acUnit).toBeUndefined();
+  });
+
+  it("the balcony door is aluminium, and the kitchen gets cabinets on half its perimeter", () => {
+    const balcony = map(itemsFor(space({ type: "balcony", L: 3, W: 1.2, doors: 1, windows: 0 }), { ...all, extras: [...all.extras] }));
+    expect(balcony.interiorDoor).toBeUndefined();
+    expect(balcony.aluWindow).toBeCloseTo(0.9 * 2.1);
+    const kitchen = map(itemsFor(space({ type: "kitchen", L: 3.2, W: 2.6 }), { ...all, extras: [...all.extras] }));
+    expect(kitchen.kitchenCabinet).toBeCloseTo(11.6 * 0.5);
+    expect(kitchen.acUnit).toBeUndefined();
+  });
+
+  it("facades don't count the windows twice", () => {
+    expect(map(itemsFor(space({ type: "facade", L: 12, W: 7, windows: 6 }), { ...all, extras: [...all.extras] })).aluWindow).toBeUndefined();
+  });
+});

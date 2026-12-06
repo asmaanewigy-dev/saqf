@@ -3,7 +3,7 @@ import type { ItemKey } from "./items";
 import { spaceLines } from "./totals";
 import type { Project, Space, Tier } from "./types";
 
-type ProjectSettings = Pick<Project, "height" | "status" | "level">;
+type ProjectSettings = Pick<Project, "height" | "status" | "level" | "extras">;
 
 /*
  * عمر الأسعار (تاسك #25).

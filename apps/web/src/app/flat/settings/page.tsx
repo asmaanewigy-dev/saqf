@@ -2,13 +2,14 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { TIER_NAME, type BuildingStatus, type ProjectKind, type Tier } from "@saqf/engine";
+import { EXTRA_NAME, EXTRAS, TIER_NAME, type BuildingStatus, type Extra, type ProjectKind, type Tier } from "@saqf/engine";
 import {
   Button,
   Card,
   ChipSelect,
   Sheet,
   Stepper,
+  Switch,
   useToast,
 } from "@/components/ui";
 import { formatDecimal } from "@/lib/format";
@@ -18,7 +19,7 @@ import {
   DEFAULT_FLAT_NAME,
   stepHeight,
 } from "@/lib/settings";
-import { kindNoun } from "@/lib/spaceTypes";
+import { EXTRA_HINT, kindNoun } from "@/lib/spaceTypes";
 import { AccountCard } from "@/components/account/AccountCard";
 import { useFlat } from "@/state/FlatProvider";
 import s from "./settings.module.css";
@@ -50,6 +51,12 @@ export default function SettingsPage() {
 
   const setProject = (patch: Partial<typeof project>) =>
     update((f) => ({ ...f, project: { ...f.project, ...patch } }));
+
+  const extras = project.extras ?? [];
+  const toggleExtra = (x: Extra, on: boolean) => {
+    setProject({ extras: on ? [...extras.filter((e) => e !== x), x] : extras.filter((e) => e !== x) });
+    toast(on ? `دخل في التقدير: ${EXTRA_NAME[x]}` : `خرج من التقدير: ${EXTRA_NAME[x]}`);
+  };
 
   const setLevel = (level: Tier) => {
     if (level === project.level) return;
@@ -160,6 +167,22 @@ export default function SettingsPage() {
           تغيير المستوى بيرجّع كل البنود للمنتج الافتراضي في المستوى الجديد.
         </p>
       </div>
+
+      <section id="extras" className={s.group} aria-label="بنود إضافية">
+        <b>بنود إضافية</b>
+        <p className={s.hint}>
+          البنود دي مش محسوبة غير لو اخترتها. شغّل اللي عايز تشتريه مع التشطيب.
+        </p>
+        {EXTRAS.map((x) => (
+          <Switch
+            key={x}
+            title={EXTRA_NAME[x]}
+            description={EXTRA_HINT[x]}
+            checked={extras.includes(x)}
+            onChange={(on) => toggleExtra(x, on)}
+          />
+        ))}
+      </section>
 
       <Card>
         <p className={s.note}>

@@ -25,7 +25,11 @@ export type ItemKey =
   | "commercialLight"
   | "glassFacade"
   | "glassDoor"
-  | "shutter";
+  | "shutter"
+  | "interiorDoor"
+  | "aluWindow"
+  | "acUnit"
+  | "kitchenCabinet";
 
 /** بند في حيز: الكمية الصافية قبل الهالك، وطريقة حسابها */
 export interface Item {
@@ -63,10 +67,20 @@ export const SHOP_LIGHT_AREA = 2;
 /** إنارة المكتب: بانل لكل 3 م² */
 export const OFFICE_LIGHT_AREA = 3;
 
+/** جهاز تكييف 1.5 حصان لكل 20 م² */
+export const AC_AREA = 20;
+
+/** الأحياز اللي ليها أبواب داخلية خشب (البلكونة بابها ألوميتال، والواجهة الزجاج ليها أبوابها) */
+const WOOD_DOOR_TYPES: readonly Space["type"][] = ["reception", "bedroom", "bath", "kitchen", "corridor", "shop", "office"];
+/** الأحياز اللي فيها شبابيك جوه المبنى (شبابيك الواجهة هي نفسها شبابيك الأوض، فمش بتتحسب مرتين) */
+const WINDOW_TYPES: readonly Space["type"][] = [...WOOD_DOOR_TYPES, "stairs"];
+/** الأحياز اللي بيتحط فيها تكييف */
+const AC_TYPES: readonly Space["type"][] = ["reception", "bedroom", "shop", "office"];
+
 /** عدد درجات السلم من دور للي فوقه */
 export const stairSteps = (height: number) => Math.ceil((height + SLAB_THICKNESS) / STAIR_RISE - 1e-9);
 
-type ProjectSettings = Pick<Project, "height" | "status">;
+type ProjectSettings = Pick<Project, "height" | "status" | "extras">;
 
 /**
  * يطلع بنود الحيز بكمياتها الصافية حسب نوعه.
@@ -189,5 +203,16 @@ export function itemsFor(space: Space, project: ProjectSettings): Item[] {
       break;
     }
   }
+  // البنود الإضافية (تاسك #33): بس لو المستخدم اختارها
+  const extras = project.extras ?? [];
+  if (extras.includes("openings")) {
+    if (WOOD_DOOR_TYPES.includes(space.type)) add("interiorDoor", space.doors, "عدد الأبواب");
+    if (WINDOW_TYPES.includes(space.type)) add("aluWindow", g.winA, "عدد الشبابيك × مقاس الشباك");
+    if (space.type === "balcony") add("aluWindow", g.doorA, "باب البلكونة ألوميتال");
+  }
+  if (extras.includes("ac") && AC_TYPES.includes(space.type))
+    add("acUnit", Math.ceil(g.A / AC_AREA), `جهاز لكل ${AC_AREA} م²`);
+  if (extras.includes("kitchen") && space.type === "kitchen")
+    add("kitchenCabinet", g.P * KITCHEN_CABINET_SHARE, "نص محيط المطبخ دواليب (أرضي + معلّق)");
   return out;
 }

@@ -8,7 +8,7 @@ import type { Project, Space, Tier } from "./types";
  * مفيش اسم المستخدم، ولا ميزانيته، ولا بنود موردين تانيين، ولا تقدير سقف للسعر.
  */
 
-type ProjectSettings = Pick<Project, "height" | "status" | "level">;
+type ProjectSettings = Pick<Project, "height" | "status" | "level" | "extras">;
 
 /** بند في طلب عرض سعر */
 export interface QuoteLine {

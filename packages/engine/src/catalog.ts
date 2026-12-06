@@ -333,4 +333,48 @@ export const DEMO_CATALOG: Catalog = {
       { tier: "lux", name: "ألومنيوم معزول بموتور وريموت", sup: "s5", price: 2900, date: "2026-11-01" },
     ],
   },
+  interiorDoor: {
+    name: "أبواب داخلية",
+    unit: "عدد",
+    labor: 600,
+    group: "أبواب وشبابيك",
+    options: [
+      { tier: "eco", name: "باب MDF بالحلق والكالون", sup: "s5", price: 3800, date: "2026-11-01" },
+      { tier: "mid", name: "باب خشب حشو بالحلق والأكسسوار", sup: "s5", price: 6500, date: "2026-11-01" },
+      { tier: "lux", name: "باب خشب زان مصمت + أكسسوار مستورد", sup: "s5", price: 12500, date: "2026-11-01" },
+    ],
+  },
+  aluWindow: {
+    name: "شبابيك ألوميتال",
+    unit: "م²",
+    labor: 250,
+    group: "أبواب وشبابيك",
+    options: [
+      { tier: "eco", name: "ألوميتال قطاع عادي + زجاج 4 مم", sup: "s5", price: 2200, date: "2026-11-01" },
+      { tier: "mid", name: "قطاع جامبو + زجاج 6 مم + سلك", sup: "s5", price: 3400, date: "2026-11-01" },
+      { tier: "lux", name: "قطاع مستورد + زجاج دبل عازل", sup: "s5", price: 6200, date: "2026-11-01" },
+    ],
+  },
+  acUnit: {
+    name: "تكييف",
+    unit: "عدد",
+    labor: 1800,
+    group: "تكييف",
+    options: [
+      { tier: "eco", name: "سبليت 1.5 حصان بارد", sup: "s3", price: 26000, date: "2026-11-05" },
+      { tier: "mid", name: "سبليت 1.5 حصان بارد/ساخن إنفرتر", sup: "s3", price: 36000, date: "2026-11-05" },
+      { tier: "lux", name: "سبليت 1.5 حصان إنفرتر + فلتر بلازما", sup: "s3", price: 48000, date: "2026-11-05" },
+    ],
+  },
+  kitchenCabinet: {
+    name: "مطبخ خشب",
+    unit: "م ط",
+    labor: 900,
+    group: "مطبخ",
+    options: [
+      { tier: "eco", name: "MDF + رخامة جرانيت محلي", sup: "s5", price: 6500, date: "2026-11-01" },
+      { tier: "mid", name: "HPL + رخامة جرانيت", sup: "s5", price: 11000, date: "2026-11-01" },
+      { tier: "lux", name: "أكريليك + رخامة كوارتز", sup: "s5", price: 19000, date: "2026-11-01" },
+    ],
+  },
 };

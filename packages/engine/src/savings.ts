@@ -23,7 +23,7 @@ export interface Saving {
 /** عدد البدائل اللي بتتعرض افتراضيًا */
 export const DEFAULT_SAVINGS_LIMIT = 5;
 
-type ProjectSettings = Pick<Project, "height" | "status" | "level">;
+type ProjectSettings = Pick<Project, "height" | "status" | "level" | "extras">;
 
 /**
  * يقترح أكبر توفير ممكن: لكل بند في حيز مش محمي، يقارن المنتج الحالي

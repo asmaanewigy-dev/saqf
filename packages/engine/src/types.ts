@@ -30,6 +30,20 @@ export const OUTDOOR_TYPES: readonly SpaceType[] = ["facade", "roof", "storefron
 /** نوع المشروع: شقة، أو فيلا/بيت بأكتر من دور، أو محل/مكتب (تشطيب تجاري، تاسك #32) */
 export type ProjectKind = "flat" | "villa" | "commercial";
 
+/**
+ * بنود إضافية بتتحسب بس لو المستخدم اختارها (تاسك #33)،
+ * عشان مش كل الناس عايزة تكييف في كل أوضة أو مطبخ جديد.
+ */
+export type Extra = "openings" | "ac" | "kitchen";
+
+export const EXTRAS: readonly Extra[] = ["openings", "ac", "kitchen"];
+
+export const EXTRA_NAME: Record<Extra, string> = {
+  openings: "الأبواب والشبابيك",
+  ac: "التكييفات",
+  kitchen: "المطبخ الخشب",
+};
+
 /** الأدوار المسموحة: من البدروم (−1) لحد الدور الرابع */
 export const STOREY_MIN = -1;
 export const STOREY_MAX = 4;
@@ -82,4 +96,6 @@ export interface Project {
   reserve: boolean;
   /** شقة ولا فيلا (لو مش موجود: شقة) */
   kind?: ProjectKind;
+  /** بنود إضافية المستخدم اختار يحسبها (لو مش موجود: ولا حاجة) */
+  extras?: Extra[];
 }

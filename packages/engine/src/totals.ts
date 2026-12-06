@@ -42,7 +42,7 @@ export interface Totals {
   total: number;
 }
 
-type ProjectSettings = Pick<Project, "height" | "status" | "level">;
+type ProjectSettings = Pick<Project, "height" | "status" | "level" | "extras">;
 
 /** بنود الحيز متسعّرة */
 export function spaceLines(space: Space, project: ProjectSettings, catalog: Catalog = DEMO_CATALOG): PricedItem[] {

@@ -244,6 +244,8 @@ export const projects = pgTable(
     reserve: boolean("reserve").notNull().default(true),
     /** شقة، فيلا (تاسك #31)، أو محل/مكتب (تاسك #32) */
     kind: projectKindEnum("kind").notNull().default("flat"),
+    /** البنود الإضافية اللي المستخدم اختارها: openings / ac / kitchen (تاسك #33) */
+    extras: text("extras").array().notNull().default(sql`'{}'::text[]`),
     /** لينك المشاركة (للقراية بس). null = الشقة مش متشاركة */
     shareToken: text("share_token").unique(),
     createdAt: createdAt(),

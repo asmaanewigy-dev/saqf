@@ -44,6 +44,7 @@ export const newFlat = (): Flat => ({
     budget: 250000,
     reserve: true,
     kind: "flat",
+    extras: [],
   },
   spaces: [],
   quotes: {},

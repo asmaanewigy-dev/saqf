@@ -17,7 +17,7 @@ describe("demo flat", () => {
     // الدور ونوع المشروع اتضافوا بعد الـ prototype (تاسك #31)
     expect(spaces).toEqual(S.spaces.map((sp) => ({ ...sp, storey: 0 })));
     const { started: _started, ...rest } = { started: false, ...S.project };
-    expect(project).toEqual({ ...rest, kind: "flat" });
+    expect(project).toEqual({ ...rest, kind: "flat", extras: [] });
   });
 
   it("returns a fresh copy every time", () => {
