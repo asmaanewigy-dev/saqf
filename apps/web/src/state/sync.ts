@@ -94,6 +94,16 @@ async function call<T>(
   return { status: res.status, data };
 }
 
+/** عرض سعر زي ما صاحب الشقة بيشوفه */
+export interface QuoteItem {
+  id: string;
+  supplier: { code: string; name: string; area: string };
+  status: "wait" | "ok";
+  items: number;
+  est: number;
+  sentAt: string;
+}
+
 export const api = {
   me: () => call<Account>("GET", "/api/auth/me"),
   logout: () => call<{ ok: true }>("POST", "/api/auth/logout"),
@@ -103,6 +113,9 @@ export const api = {
   remove: (id: string) => call<null>("DELETE", `/api/projects/${id}`),
   get: (id: string) => call<ServerProject>("GET", `/api/projects/${id}`),
   create: (f: Flat) => call<ServerProject>("POST", "/api/projects", payload(f)),
+  quotes: (id: string) => call<{ quotes: QuoteItem[]; error?: string }>("GET", `/api/projects/${id}/quotes`),
+  requestQuotes: (id: string, suppliers: string[]) =>
+    call<{ quotes: QuoteItem[]; error?: string }>("POST", `/api/projects/${id}/quotes`, { suppliers }),
   replace: (id: string, f: Flat) =>
     call<ServerProject>("PUT", `/api/projects/${id}`, payload(f)),
 };

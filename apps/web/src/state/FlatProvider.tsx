@@ -43,8 +43,11 @@ interface FlatContextValue {
   openProject: (id: string) => Promise<boolean>;
   /** يبدأ شقة جديدة فاضية على الحساب */
   createProject: () => Promise<void>;
-  /** قبل ما نعمل حاجة على السيرفر: يحفظ أي تعديل لسه ما اتبعتش */
-  flush: () => Promise<void>;
+  /**
+   * قبل ما نعمل حاجة على السيرفر: يحفظ أي تعديل لسه ما اتبعتش.
+   * بيرجّع id الشقة على السيرفر لو كل التعديلات اتحفظت، أو null لو لسه.
+   */
+  flush: () => Promise<string | null>;
 }
 
 const FlatContext = createContext<FlatContextValue | null>(null);
@@ -141,6 +144,8 @@ export function FlatProvider({ children }: { children: ReactNode }) {
     clearTimeout(timer.current);
     if (inflight.current) await inflight.current;
     if (latest.current?.dirty && signedIn.current) await push();
+    const f = latest.current;
+    return f && !f.dirty && f.serverId ? f.serverId : null;
   }, [push]);
 
   const schedule = useCallback(() => {

@@ -1,10 +1,12 @@
 import { sql } from "drizzle-orm";
+import type { QuoteLine } from "@saqf/engine";
 import {
   boolean,
   check,
   date,
   index,
   integer,
+  jsonb,
   numeric,
   pgEnum,
   pgTable,
@@ -42,6 +44,8 @@ export const buildingStatusEnum = pgEnum("building_status", [
   "plastered",
 ]);
 export const unitEnum = pgEnum("unit", ["م²", "م ط", "نقطة", "عدد", "طقم"]);
+/** حالة طلب عرض السعر: مستني رد المورد، أو المورد رد بعرض مؤكد (تاسك #28) */
+export const quoteStatusEnum = pgEnum("quote_status", ["wait", "ok"]);
 /** مين سجّل السعر: البيانات الأولى، أو المدير، أو المورد نفسه */
 export const priceSourceEnum = pgEnum("price_source", [
   "seed",
@@ -292,4 +296,38 @@ export const spaceSelections = pgTable(
     tier: tierEnum("tier").notNull(),
   },
   (t) => [primaryKey({ columns: [t.spaceId, t.itemKey] })],
+);
+
+// ---------- عروض الأسعار ----------
+
+/**
+ * طلب عرض سعر من مورد لشقة (تاسك #27).
+ * البنود متخزنة نسخة وقت الطلب، عشان لو المستخدم غيّر شقته بعدها المورد يفضل شايف اللي اتطلب منه.
+ * طلب واحد لكل مورد في كل شقة: لو اتبعت تاني بيتحدّث.
+ */
+export const quoteRequests = pgTable(
+  "quote_requests",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    projectId: uuid("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    supplierId: uuid("supplier_id")
+      .notNull()
+      .references(() => suppliers.id),
+    status: quoteStatusEnum("status").notNull().default("wait"),
+    /** البنود والكميات اللي المورد بيشوفها */
+    lines: jsonb("lines").$type<QuoteLine[]>().notNull(),
+    /** تقدير سقف لخامات المورد وقت الطلب (للمستخدم بس) */
+    est: money("est").notNull(),
+    sentAt: timestamp("sent_at", { withTimezone: true }).notNull().defaultNow(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex("quote_requests_project_supplier_idx").on(
+      t.projectId,
+      t.supplierId,
+    ),
+    index("quote_requests_supplier_idx").on(t.supplierId, t.sentAt),
+  ],
 );

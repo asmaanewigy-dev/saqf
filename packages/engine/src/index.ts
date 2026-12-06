@@ -6,4 +6,5 @@ export * from "./pricing";
 export * from "./totals";
 export * from "./savings";
 export * from "./freshness";
+export * from "./quotes";
 export * from "./demo";

@@ -22,6 +22,13 @@
       "when": 1796588002336,
       "tag": "0002_supplier_accounts",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796588598316,
+      "tag": "0003_quote_requests",
+      "breakpoints": true
     }
   ]
 }

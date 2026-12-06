@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { spaceLines, stalePrices, TIER_NAME, todayIso, totals } from "@saqf/engine";
+import { spaceLines, stalePrices, supplierRequests, TIER_NAME, todayIso, totals } from "@saqf/engine";
 import { PriceDate } from "@/components/price/PriceDate";
+import { QuotesSection } from "@/components/quote/QuotesSection";
 import { Button, Card, useToast } from "@/components/ui";
 import ui from "@/components/ui/ui.module.css";
 import {
@@ -197,6 +198,8 @@ export default function EstimatePage() {
           <span className="n">{formatInt(t.total)} ج.م</span>
         </div>
       </Card>
+
+      {spaces.length > 0 && <QuotesSection bySup={supplierRequests(spaces, project, catalog)} suppliers={suppliers} />}
 
       <Card>
         <b>الافتراضات والاستثناءات</b>

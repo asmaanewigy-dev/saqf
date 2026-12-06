@@ -2,16 +2,16 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import type { SupplierProduct } from "@saqf/db";
+import type { SupplierProduct, SupplierQuoteRequest } from "@saqf/db";
 import { priceStatus, TIER_NAME, todayIso } from "@saqf/engine";
 import { Logo } from "@/components/brand/Logo";
 import { Button, useToast } from "@/components/ui";
 import { changed, numText, readNumber } from "@/lib/adminForm";
-import { formatDateAr, formatInt } from "@/lib/format";
+import { formatDateAr, formatDecimal, formatInt } from "@/lib/format";
 import { call } from "../admin/api";
 import s from "../admin/admin.module.css";
 
-type Data = { supplier: { name: string; area: string }; products: SupplierProduct[] };
+type Data = { supplier: { name: string; area: string }; products: SupplierProduct[]; requests: SupplierQuoteRequest[] };
 type Load = { kind: "loading" } | { kind: "error"; status: number; error: string } | { kind: "ready"; data: Data };
 
 const isStale = (p: SupplierProduct) =>
@@ -20,6 +20,7 @@ const isStale = (p: SupplierProduct) =>
 /** صفحة المورد: بيحدّث أسعار منتجاته وتوفرها بنفسه (تاسك #26) */
 export default function SupplierPage() {
   const [load, setLoad] = useState<Load>({ kind: "loading" });
+  const [tab, setTab] = useState<"requests" | "prices">("requests");
 
   const refresh = useCallback(async () => {
     const res = await call<Data>("GET", "/api/supplier");
@@ -33,6 +34,8 @@ export default function SupplierPage() {
   const products = load.kind === "ready" ? load.data.products : [];
   const stale = products.filter(isStale).length;
   const off = products.filter((p) => !p.available).length;
+  const requests = load.kind === "ready" ? load.data.requests : [];
+  const waiting = requests.filter((r) => r.status === "wait").length;
 
   return (
     <main className={s.page}>
@@ -66,6 +69,16 @@ export default function SupplierPage() {
             </>
           )}
         </p>
+        {load.kind === "ready" && (
+          <div className={s.tabs} role="tablist">
+            <button role="tab" aria-selected={tab === "requests"} className={s.tab} onClick={() => setTab("requests")}>
+              طلبات عروض الأسعار {waiting > 0 && <span className={`${s.dot} n`}>{waiting}</span>}
+            </button>
+            <button role="tab" aria-selected={tab === "prices"} className={s.tab} onClick={() => setTab("prices")}>
+              أسعاري <span className="n">{products.length}</span>
+            </button>
+          </div>
+        )}
       </header>
 
       {load.kind === "loading" && <p className={s.note}>لحظة…</p>}
@@ -77,7 +90,19 @@ export default function SupplierPage() {
           </Link>
         </div>
       )}
-      {load.kind === "ready" && (
+      {load.kind === "ready" && tab === "requests" && (
+        <div className={s.body}>
+          {requests.length === 0 ? (
+            <p className={s.hint}>لسه مفيش طلبات. لما عميل يطلب عرض سعر على منتجاتك، هيظهر هنا ببنوده وكمياته.</p>
+          ) : (
+            <p className={s.hint}>كل طلب فيه البنود والكميات اللي العميل محتاجها منك بس. الرد بعرض السعر جاي قريب.</p>
+          )}
+          {requests.map((r) => (
+            <RequestCard key={r.id} request={r} />
+          ))}
+        </div>
+      )}
+      {load.kind === "ready" && tab === "prices" && (
         <div className={s.body}>
           {products.length === 0 && <p className={s.hint}>لسه مفيش منتجات مربوطة بيك. كلّم إدارة سقف.</p>}
           {products.map((p) => (
@@ -170,5 +195,43 @@ function Field({ label, id, children }: { label: string; id: string; children: R
       <label htmlFor={id}>{label}</label>
       {children}
     </div>
+  );
+}
+
+function RequestCard({ request }: { request: SupplierQuoteRequest }) {
+  return (
+    <section className={`${s.card} ${s.request}`} aria-label={`طلب رقم ${request.ref}`}>
+      <div className={s.reqHead}>
+        <span>
+          <b>
+            طلب رقم <span className="n">{request.ref}</span>
+          </b>
+          <small>
+            {formatDateAr(request.sentAt)} · <span className="n">{request.lines.length}</span> بند
+          </small>
+        </span>
+        <span className={`${s.badge} ${request.status === "ok" ? s.badgeOk : ""}`}>{request.status === "ok" ? "اتبعت العرض" : "مستني ردك"}</span>
+      </div>
+      <ul className={s.lines}>
+        {request.lines.map((l) => (
+          <li key={`${l.key}:${l.tier}`}>
+            <span>
+              <b>{l.item}</b>
+              <small>
+                {l.product} · {TIER_NAME[l.tier]}
+              </small>
+            </span>
+            <span className={s.qty}>
+              <span className="n">{formatDecimal(l.quantity)}</span> {l.unit}
+              {l.packs !== null && (
+                <small>
+                  <span className="n">{l.packs}</span> {l.packName}
+                </small>
+              )}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
