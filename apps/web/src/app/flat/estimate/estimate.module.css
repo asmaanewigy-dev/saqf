@@ -1,0 +1,30 @@
+.page { padding: 22px 18px 18px; display: flex; flex-direction: column; gap: 14px; }
+.title { font-size: 26px; }
+.meta { margin: 2px 0 0; font-size: 13.5px; color: var(--muted); }
+
+.wrap { overflow-x: auto; border-radius: 14px; background: var(--card); }
+.table { border-collapse: collapse; width: 100%; min-width: 620px; font-size: 12.5px; }
+.table th,
+.table td { padding: 8px; border-bottom: 1px solid var(--line); text-align: start; vertical-align: top; }
+.table th { background: var(--soft); font-weight: 600; font-size: 12px; }
+.table .r { text-align: end; }
+.group td { font-family: var(--font-display), sans-serif; font-weight: 700; font-size: 13.5px; background: var(--ground); }
+.group small { font-family: var(--font-body), sans-serif; font-weight: 400; font-size: 12px; color: var(--muted); }
+.sub td { font-weight: 600; }
+.muted { color: var(--muted); }
+
+.sum > div { display: flex; justify-content: space-between; padding: 3px 0; }
+.grand { font-family: var(--font-display), sans-serif; font-weight: 800; font-size: 19px; border-top: 2px solid var(--text); margin-top: 6px; padding-top: 8px; }
+.good { color: var(--good); }
+.bad { color: var(--bad); }
+
+.notes { font-size: 13px; color: var(--muted); padding-inline-start: 18px; margin: 6px 0 0; }
+.empty { color: var(--muted); font-size: 13.5px; }
+
+@media print {
+  .page { padding: 0; }
+  .noPrint { display: none !important; }
+  .wrap { overflow: visible; }
+  .table { min-width: 0; }
+  .table tr { break-inside: avoid; }
+}

@@ -8,3 +8,7 @@ export const formatDecimal = (n: number) =>
 /** تاريخ بالعربي: "2026-11-03" ← "3 نوفمبر" */
 export const formatDateAr = (iso: string) =>
   new Date(iso).toLocaleDateString("ar-EG", { day: "numeric", month: "long" });
+
+/** تاريخ كامل بالعربي: "6 ديسمبر 2026" (بالأرقام العربية الهندية زي باقي التواريخ) */
+export const formatFullDateAr = (d: Date) =>
+  d.toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric" });

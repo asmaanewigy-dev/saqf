@@ -53,3 +53,15 @@ a { color: var(--blue); }
 .n { direction: ltr; unicode-bidi: isolate; display: inline-block; font-variant-numeric: tabular-nums; }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* الطباعة: ورق أبيض دايمًا، حتى لو الجهاز على الوضع الغامق */
+@media print {
+  :root,
+  :root[data-theme="dark"],
+  :root:not([data-theme="light"]) {
+    --ground: #ffffff; --card: #ffffff; --text: #000000; --muted: #444444; --line: #cccccc; --soft: #f1f3f7;
+    --good: #1e6b45; --bad: #a62e24;
+    color-scheme: light;
+  }
+  body { background: #fff; color: #000; }
+}
