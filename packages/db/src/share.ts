@@ -69,9 +69,9 @@ export async function sharedProject(db: Db, token: string): Promise<SharedProjec
   if (!p) return null;
   const stored = await getProject(db, p.id, p.userId);
   if (!stored) return null;
-  const { name, floor, height, status, level } = stored.project;
+  const { name, floor, height, status, level, kind } = stored.project;
   return {
-    project: { name, floor, height, status, level },
+    project: { name, floor, height, status, level, kind },
     spaces: stored.spaces,
     updatedAt: stored.updatedAt,
     quotes: (await listQuotes(db, p.id, p.userId)) ?? [],

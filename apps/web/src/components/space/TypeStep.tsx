@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { Button, IconButton, Steps } from "@/components/ui";
 import { changeType, nameError, type SpaceForm } from "@/lib/spaceForm";
-import { SPACE_TYPE_ORDER, SPACE_TYPES } from "@/lib/spaceTypes";
+import { SPACE_TYPES, typesFor } from "@/lib/spaceTypes";
+import { useFlat } from "@/state/FlatProvider";
 import { TypeIcon } from "./TypeIcon";
 import s from "./space.module.css";
 
@@ -19,6 +20,7 @@ export function TypeStep({
   onNext: () => void;
   onCancel: () => void;
 }) {
+  const { flat } = useFlat();
   const [showError, setShowError] = useState(false);
   const error = nameError(form);
 
@@ -31,10 +33,12 @@ export function TypeStep({
       </div>
       <div>
         <h1 className={s.title}>إيه نوع الحيز؟</h1>
-        <p className={s.lead}>النوع بيحدد البنود اللي هنحسبها: الحمام فيه عزل وسباكة، والغرف فيها دهانات ووزرة.</p>
+        <p className={s.lead}>{flat?.project.kind === "villa"
+            ? "النوع بيحدد البنود اللي هنحسبها: السلم فيه رخام ودرابزين، والواجهة دهان أو حجر، والسطح عزل وبلاط."
+            : "النوع بيحدد البنود اللي هنحسبها: الحمام فيه عزل وسباكة، والغرف فيها دهانات ووزرة."}</p>
       </div>
       <div className={s.types}>
-        {SPACE_TYPE_ORDER.map((type) => {
+        {typesFor(flat?.project.kind).map((type) => {
           const t = SPACE_TYPES[type];
           return (
             <button key={type} type="button" className={s.type} aria-pressed={form.type === type} onClick={() => onChange(changeType(form, type))}>

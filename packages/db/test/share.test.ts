@@ -54,6 +54,7 @@ describe.skipIf(!TEST_URL)("share links", () => {
       height: demoProject().height,
       status: demoProject().status,
       level: demoProject().level,
+      kind: "flat",
     });
     expect(JSON.stringify(s)).not.toMatch(/budget|owner@|userId/);
     expect(s?.spaces).toHaveLength(demoSpaces().length);

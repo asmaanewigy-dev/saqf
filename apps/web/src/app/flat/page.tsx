@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { savings, spaceTotal, stalePrices, todayIso, totals, unavailableChoices, usableBudget } from "@saqf/engine";
+import { OUTDOOR_TYPES, savings, spaceTotal, stalePrices, todayIso, totals, unavailableChoices, usableBudget } from "@saqf/engine";
+import { groupSpaces } from "@/lib/spaceTypes";
 import { Plan } from "@/components/plan/Plan";
 import { Icon } from "@/components/ui";
 import ui from "@/components/ui/ui.module.css";
@@ -27,7 +28,8 @@ export default function FlatHome() {
   const t = totals(spaces, project, quotes, catalog);
   const cap = usableBudget(project);
   const diff = t.total - cap;
-  const area = spaces.reduce((sum, sp) => sum + sp.L * sp.W, 0);
+  // المساحة = أرضيات الأوض بس (الواجهة والسطح مش مساحة جوه المبنى)
+  const area = spaces.filter((sp) => !OUTDOOR_TYPES.includes(sp.type)).reduce((sum, sp) => sum + (sp.type === "stairs" ? 2 * sp.L * sp.W : sp.L * sp.W), 0);
   const ranked = spaces.map((sp) => ({ sp, value: spaceTotal(sp, project, catalog) })).sort((a, b) => b.value - a.value);
   const parts = [...ranked.map((r, i) => ({ value: r.value, color: rampColor(i) })), { value: t.transport + t.quoteAdj, color: "#FFFFFF" }];
   const suggestions = savings(spaces, project, { catalog });
@@ -65,7 +67,7 @@ export default function FlatHome() {
 
       <section className={s.hero} aria-label="التكلفة التقديرية">
         <div className={s.bar}>
-          <span className={s.heroLabel}>التكلفة التقديرية للشقة</span>
+          <span className={s.heroLabel}>التكلفة التقديرية {project.kind === "villa" ? "للفيلا" : "للشقة"}</span>
           <Link href="/flat/budget" className={s.heroLink}>
             عدّل السقف
           </Link>
@@ -181,23 +183,34 @@ export default function FlatHome() {
           </Link>
         </div>
       ) : (
-        <div className={s.list}>
-          {spaces.map((sp) => (
-            <Link key={sp.id} href={`/flat/space/${sp.id}`} className={s.row}>
-              <Plan space={sp} width={56} height={44} />
-              <span className={s.rowText}>
-                <b>{sp.name}</b>
-                <small>
-                  <span className="n">
-                    {sp.L} × {sp.W}
-                  </span>{" "}
-                  م · <span className="n">{formatDecimal(sp.L * sp.W)}</span> م²{sp.keep ? " · محمي" : ""}
-                </small>
-              </span>
-              <span className={`${s.rowValue} n`}>{formatInt(costOf.get(sp.id) ?? 0)}</span>
-            </Link>
-          ))}
-        </div>
+        groupSpaces(spaces, project.kind).map((g) => (
+          <section key={g.key} className={s.group} aria-label={g.title ?? undefined}>
+            {g.title && (
+              <div className={s.groupHead}>
+                <h3>{g.title}</h3>
+                <span className="n">{formatInt(g.spaces.reduce((a, sp) => a + (costOf.get(sp.id) ?? 0), 0))}</span>
+              </div>
+            )}
+            <div className={s.list}>
+              {g.spaces.map((sp) => (
+                <Link key={sp.id} href={`/flat/space/${sp.id}`} className={s.row}>
+                  <Plan space={sp} width={56} height={44} />
+                  <span className={s.rowText}>
+                    <b>{sp.name}</b>
+                    <small>
+                      <span className="n">
+                        {sp.L} × {sp.W}
+                      </span>{" "}
+                      م{sp.type === "stairs" ? "" : <> · <span className="n">{formatDecimal(sp.L * sp.W)}</span> م²</>}
+                      {sp.keep ? " · محمي" : ""}
+                    </small>
+                  </span>
+                  <span className={`${s.rowValue} n`}>{formatInt(costOf.get(sp.id) ?? 0)}</span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        ))
       )}
     </div>
   );

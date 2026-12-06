@@ -29,7 +29,7 @@ export default function EditDimsPage() {
   const save = () => {
     update((f) => ({
       ...f,
-      spaces: f.spaces.map((sp) => (sp.id === id ? { ...sp, L: form.L, W: form.W, doors: form.doors, windows: form.windows } : sp)),
+      spaces: f.spaces.map((sp) => (sp.id === id ? { ...sp, L: form.L, W: form.W, doors: form.doors, windows: form.windows, storey: form.storey ?? sp.storey } : sp)),
     }));
     toast("اتحفظت الأبعاد");
     router.push(`/flat/space/${id}`);

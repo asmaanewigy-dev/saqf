@@ -1,21 +1,18 @@
 "use client";
 
-import { geometry, spaceTotal, TIER_NAME, totals, usableBudget, type Space } from "@saqf/engine";
+import { spaceTotal, TIER_NAME, totals, usableBudget, type Space } from "@saqf/engine";
+import { spaceStats } from "@/lib/spaceStats";
 import { Plan } from "@/components/plan/Plan";
-import { Button, IconButton, Stepper, Steps } from "@/components/ui";
+import { Button, ChipSelect, IconButton, Stepper, Steps } from "@/components/ui";
+import { hasStorey, STOREY_OPTIONS } from "@/lib/spaceTypes";
 import { formatDecimal, formatInt } from "@/lib/format";
-import { canStep, stepField, type NumericField, type SpaceForm } from "@/lib/spaceForm";
+import { canStep, fieldLabel, limitsFor, stepField, type NumericField, type SpaceForm } from "@/lib/spaceForm";
 import { useCatalog } from "@/state/CatalogProvider";
 import { useFlat } from "@/state/FlatProvider";
 import { useActiveQuotes } from "@/state/useActiveQuotes";
 import s from "./space.module.css";
 
-const FIELDS: [NumericField, string][] = [
-  ["L", "الطول"],
-  ["W", "العرض"],
-  ["doors", "أبواب"],
-  ["windows", "شبابيك"],
-];
+const FIELDS: NumericField[] = ["L", "W", "doors", "windows"];
 
 /**
  * الخطوة 2: الأبعاد والفتحات، مع الرسمة والتكلفة اللحظية.
@@ -40,8 +37,7 @@ export function DimsStep({
   if (!flat) return null;
   const { project, spaces } = flat;
 
-  const preview: Space = { id: editing?.id ?? "preview", sel: editing?.sel ?? {}, keep: editing?.keep ?? false, ...form };
-  const g = geometry(preview, project.height);
+  const preview: Space = { id: editing?.id ?? "preview", sel: editing?.sel ?? {}, keep: editing?.keep ?? false, ...form, storey: form.storey ?? editing?.storey ?? 0 };
   const cost = spaceTotal(preview, project, catalog);
   const others = spaces.filter((sp) => sp.id !== editing?.id);
   const house = totals([...others, preview], project, quotes, catalog).total;
@@ -63,10 +59,21 @@ export function DimsStep({
       </div>
 
       <div className={s.body}>
-        {FIELDS.map(([field, label]) => (
+        {hasStorey(project.kind, form.type) && (
+          <div className={s.storey}>
+            <span className={s.label}>{form.type === "stairs" ? "السلم طالع من" : "في أنهي دور؟"}</span>
+            <ChipSelect
+              label="الدور"
+              value={String(form.storey ?? 0)}
+              options={STOREY_OPTIONS}
+              onChange={(v) => onChange({ ...form, storey: Number(v) })}
+            />
+          </div>
+        )}
+        {FIELDS.filter((field) => limitsFor(form.type, field).max > 0).map((field) => (
           <Stepper
             key={field}
-            label={label}
+            label={fieldLabel(form.type, field)}
             display={field === "L" || field === "W" ? `${formatDecimal(form[field])} m` : String(form[field])}
             onDecrease={() => onChange(stepField(form, field, -1))}
             onIncrease={() => onChange(stepField(form, field, 1))}
@@ -75,22 +82,22 @@ export function DimsStep({
           />
         ))}
         <div className={s.stats}>
-          <div>
-            <small>أرضية</small>
-            <b className="n">{formatDecimal(g.A)} m²</b>
-          </div>
-          <div>
-            <small>محيط</small>
-            <b className="n">{formatDecimal(g.P)} m</b>
-          </div>
-          <div>
-            <small>حوائط صافي</small>
-            <b className="n">{formatDecimal(g.wallsNet)} m²</b>
-          </div>
+          {spaceStats(preview, project.height).map(([k, v]) => (
+            <div key={k}>
+              <small>{k}</small>
+              <b className="n">{v}</b>
+            </div>
+          ))}
         </div>
-        <p className={s.note}>
-          ارتفاع السقف <span className="n">{formatDecimal(project.height)}</span> م من إعدادات الشقة.
-        </p>
+        {form.type === "stairs" ? (
+          <p className={s.note}>
+            عدد الدرج من ارتفاع الدور <span className="n">{formatDecimal(project.height)}</span> م + 20 سم بلاطة، والدرجة 17 سم.
+          </p>
+        ) : form.type !== "facade" && form.type !== "roof" ? (
+          <p className={s.note}>
+            ارتفاع السقف <span className="n">{formatDecimal(project.height)}</span> م من إعدادات الشقة.
+          </p>
+        ) : null}
       </div>
 
       <div className={s.dock}>

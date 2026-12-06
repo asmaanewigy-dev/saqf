@@ -1,8 +1,11 @@
 import {
   DEMO_CATALOG,
   TIERS,
+  STOREY_MAX,
+  STOREY_MIN,
   type BuildingStatus,
   type Project,
+  type ProjectKind,
   type Space,
   type SpaceType,
   type Tier,
@@ -21,8 +24,10 @@ export const LIMITS = {
   floor: 30,
   height: { min: 2.4, max: 4.5 },
   budget: { min: 0, max: 100_000_000 },
-  size: { min: 1, max: 12 },
-  openings: { min: 0, max: 3 },
+  /** الواجهة والسطح في الفلل ممكن يبقوا أكبر من أوضة */
+  size: { min: 1, max: 30 },
+  openings: { min: 0, max: 20 },
+  storey: { min: STOREY_MIN, max: STOREY_MAX },
   spaces: 50,
 } as const;
 
@@ -33,7 +38,11 @@ const SPACE_TYPES: readonly SpaceType[] = [
   "kitchen",
   "corridor",
   "balcony",
+  "stairs",
+  "facade",
+  "roof",
 ];
+const KINDS: readonly ProjectKind[] = ["flat", "villa"];
 const STATUSES: readonly BuildingStatus[] = ["brick", "plastered"];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -95,14 +104,20 @@ const PROJECT_FIELDS = {
   level: (v: unknown) => oneOf(v, TIERS, "مستوى التشطيب"),
   budget: (v: unknown) => num(v, "الميزانية", LIMITS.budget, true),
   reserve: (v: unknown) => bool(v, "الاحتياطي"),
-} satisfies { [K in keyof Project]: (v: unknown) => Project[K] };
+  kind: (v: unknown) => oneOf(v, KINDS, "نوع المشروع"),
+} satisfies { [K in keyof Project]-?: (v: unknown) => NonNullable<Project[K]> };
 
 const projectFrom = (v: unknown, partial: boolean): Partial<Project> => {
   const o = obj(v, "بيانات الشقة");
   const out: Partial<Project> = {};
   for (const key of Object.keys(PROJECT_FIELDS) as (keyof Project)[]) {
     if (!(key in o)) {
+      // النوع اختياري: الشقق القديمة مالهاش نوع
       if (partial) continue;
+      if (key === "kind") {
+        out.kind = "flat";
+        continue;
+      }
       bad(`بيانات الشقة ناقصة: ${key}`);
     }
     (out as Record<string, unknown>)[key] = PROJECT_FIELDS[key](o[key]);
@@ -143,7 +158,8 @@ const SPACE_FIELDS = {
   windows: (v: unknown) => num(v, "عدد الشبابيك", LIMITS.openings, true),
   sel,
   keep: (v: unknown) => bool(v, "الحماية"),
-} satisfies { [K in Exclude<keyof Space, "id">]: (v: unknown) => Space[K] };
+  storey: (v: unknown) => num(v, "الدور", LIMITS.storey, true),
+} satisfies { [K in Exclude<keyof Space, "id">]-?: (v: unknown) => NonNullable<Space[K]> };
 
 type SpaceFields = Omit<Space, "id">;
 
@@ -152,7 +168,7 @@ const spaceFrom = (v: unknown, partial: boolean): Partial<Space> => {
   const out: Partial<Space> = {};
   for (const key of Object.keys(SPACE_FIELDS) as (keyof SpaceFields)[]) {
     if (!(key in o)) {
-      if (partial || key === "sel" || key === "keep") continue;
+      if (partial || key === "sel" || key === "keep" || key === "storey") continue;
       bad(`بيانات الحيز ناقصة: ${key}`);
     }
     (out as Record<string, unknown>)[key] = SPACE_FIELDS[key](o[key]);
@@ -160,6 +176,7 @@ const spaceFrom = (v: unknown, partial: boolean): Partial<Space> => {
   if (!partial) {
     out.sel ??= {};
     out.keep ??= false;
+    out.storey ??= 0;
     if (!isUuid(o.id)) bad("كود الحيز مش مظبوط");
     out.id = (o.id as string).toLowerCase();
   }

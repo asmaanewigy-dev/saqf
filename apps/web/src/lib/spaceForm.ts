@@ -3,7 +3,7 @@ import type { Space, SpaceType } from "@saqf/engine";
 import { SPACE_TYPES } from "./spaceTypes";
 
 /** بيانات فورم الحيز (إضافة أو تعديل أبعاد) */
-export type SpaceForm = Pick<Space, "type" | "name" | "L" | "W" | "doors" | "windows">;
+export type SpaceForm = Pick<Space, "type" | "name" | "L" | "W" | "doors" | "windows"> & { storey?: number };
 
 export type NumericField = "L" | "W" | "doors" | "windows";
 
@@ -14,6 +14,14 @@ export const LIMITS: Record<NumericField, { min: number; max: number; step: numb
   doors: { min: 0, max: 3, step: 1 },
   windows: { min: 0, max: 3, step: 1 },
 };
+
+/** حدود الخانة للنوع ده (السلم والواجهة والسطح ليهم حدود مختلفة) */
+export const limitsFor = (type: SpaceType, field: NumericField) => ({ ...LIMITS[field], ...SPACE_TYPES[type].limits?.[field] });
+
+/** اسم الخانة للنوع ده: "عرض الواجهة" بدل "الطول" مثلاً */
+export const fieldLabel = (type: SpaceType, field: NumericField) => SPACE_TYPES[type].labels?.[field] ?? FIELD_LABELS[field];
+
+const FIELD_LABELS: Record<NumericField, string> = { L: "الطول", W: "العرض", doors: "أبواب", windows: "شبابيك" };
 
 export const newSpaceForm = (type: SpaceType = "bedroom"): SpaceForm => ({
   type,
@@ -37,13 +45,13 @@ export function changeType(form: SpaceForm, type: SpaceType): SpaceForm {
 
 /** زوّد أو قلّل رقم في حدوده، ومن غير كسور عشرية غريبة */
 export function stepField(form: SpaceForm, field: NumericField, direction: 1 | -1): SpaceForm {
-  const { min, max, step } = LIMITS[field];
+  const { min, max, step } = limitsFor(form.type, field);
   const next = Math.round((form[field] + direction * step) * 100) / 100;
   return { ...form, [field]: Math.min(max, Math.max(min, next)) };
 }
 
 export const canStep = (form: SpaceForm, field: NumericField, direction: 1 | -1) =>
-  direction === 1 ? form[field] < LIMITS[field].max : form[field] > LIMITS[field].min;
+  direction === 1 ? form[field] < limitsFor(form.type, field).max : form[field] > limitsFor(form.type, field).min;
 
 /** رسالة الخطأ لو الاسم فاضي، أو null */
 export const nameError = (form: SpaceForm) => (form.name.trim() ? null : "اكتب اسم للحيز");
@@ -59,6 +67,7 @@ export const toSpace = (form: SpaceForm, id: string): Space => ({
   windows: form.windows,
   sel: {},
   keep: false,
+  storey: form.storey ?? 0,
 });
 
 /** id جديد للحيز */

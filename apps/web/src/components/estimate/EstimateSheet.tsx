@@ -2,6 +2,7 @@ import { spaceLines, totals, type Catalog, type Project, type Quotes, type Space
 import { PriceDate } from "@/components/price/PriceDate";
 import { Card } from "@/components/ui";
 import { formatDecimal, formatInt } from "@/lib/format";
+import { groupSpaces, spaceWhere } from "@/lib/spaceTypes";
 import s from "./estimate.module.css";
 
 /**
@@ -48,7 +49,7 @@ export function EstimateSheet({
                 <th scope="col">المورد</th>
               </tr>
             </thead>
-            {spaces.map((sp) => {
+            {groupSpaces(spaces, project.kind).flatMap((g) => g.spaces).map((sp) => {
               const lines = spaceLines(sp, project, catalog);
               const sum = lines.reduce((acc, l) => acc + l.total, 0);
               return (
@@ -57,6 +58,7 @@ export function EstimateSheet({
                     <td colSpan={7}>
                       {sp.name}{" "}
                       <small>
+                        {spaceWhere(sp, project.kind) && <>{spaceWhere(sp, project.kind)} · </>}
                         <span className="n">
                           {sp.L} × {sp.W}
                         </span>{" "}
@@ -154,5 +156,11 @@ export function EstimateNotes() {
 }
 
 /** سطر الشقة تحت العنوان (نوع التشطيب والارتفاع) */
-export const flatMeta = (p: Pick<Project, "status" | "height">) =>
-  `${p.status === "brick" ? "طوب أحمر" : "محارة جاهزة"} · ارتفاع ${p.height} م`;
+export const flatMeta = (p: Pick<Project, "status" | "height" | "kind">) =>
+  [
+    p.kind === "villa" ? "فيلا" : null,
+    p.status === "brick" ? "طوب أحمر" : "محارة جاهزة",
+    `${p.kind === "villa" ? "ارتفاع الدور" : "ارتفاع"} ${p.height} م`,
+  ]
+    .filter(Boolean)
+    .join(" · ");

@@ -15,7 +15,12 @@ export type ItemKey =
   | "plumbPoint"
   | "toilet"
   | "basin"
-  | "shower";
+  | "shower"
+  | "stairTread"
+  | "handrail"
+  | "facadeFinish"
+  | "roofInsulation"
+  | "roofTile";
 
 /** بند في حيز: الكمية الصافية قبل الهالك، وطريقة حسابها */
 export interface Item {
@@ -34,6 +39,20 @@ export const BATH_WATERPROOF_UPSTAND = 0.3;
 export const KITCHEN_CABINET_SHARE = 0.5;
 /** ارتفاع تكسية المطبخ فوق الرخامة بالمتر */
 export const KITCHEN_BACKSPLASH_HEIGHT = 0.9;
+
+/** ارتفاع الدرجة بالمتر */
+export const STAIR_RISE = 0.17;
+/** سمك البلاطة بين الدورين بالمتر (السلم بيطلع الارتفاع + البلاطة) */
+export const SLAB_THICKNESS = 0.2;
+/** طول الدرابزين لكل درجة بالمتر (النايمة 30 سم على الميل) */
+export const HANDRAIL_PER_STEP = 0.35;
+/** ارتفاع سور السطح بالمتر */
+export const PARAPET_HEIGHT = 1;
+/** ارتفاع العزل على سور السطح بالمتر */
+export const ROOF_WATERPROOF_UPSTAND = 0.3;
+
+/** عدد درجات السلم من دور للي فوقه */
+export const stairSteps = (height: number) => Math.ceil((height + SLAB_THICKNESS) / STAIR_RISE - 1e-9);
 
 type ProjectSettings = Pick<Project, "height" | "status">;
 
@@ -97,6 +116,36 @@ export function itemsFor(space: Space, project: ProjectSettings): Item[] {
     }
     case "balcony": {
       add("floorTile", g.A, "الطول × العرض");
+      add("elecPoint", 2, "إنارة + بريزة");
+      break;
+    }
+    case "stairs": {
+      // L = عرض الدرجة، W = طول بيت السلم. سلم برجلين ورا بعض، فبيت السلم عرضه 2 × عرض الدرجة
+      const steps = stairSteps(g.H);
+      const width = 2 * space.L;
+      const footprint = width * space.W;
+      const walls = Math.max(0, 2 * (width + space.W) * g.H - g.winA);
+      if (brick) add("plaster", walls + footprint, "حوائط بيت السلم + السقف");
+      add("stairTread", steps * space.L, `${steps} درجة × عرض الدرجة (نايمة وقايمة)`);
+      add("floorTile", width * space.L, "البسطة: 2 × عرض الدرجة × عرض الدرجة");
+      add("handrail", steps * HANDRAIL_PER_STEP, `${steps} درجة × ${HANDRAIL_PER_STEP * 100} سم`);
+      add("wallPaint", walls, "محيط بيت السلم × الارتفاع − الشبابيك");
+      add("ceiling", footprint, "مساحة بيت السلم");
+      add("elecPoint", 2, "إنارة + مفتاح");
+      break;
+    }
+    case "facade": {
+      // L = عرض الواجهة، W = ارتفاعها
+      const face = Math.max(0, space.L * space.W - g.doorA - g.winA);
+      if (brick) add("plaster", face, "عرض × ارتفاع الواجهة − الفتحات");
+      add("facadeFinish", face, "عرض × ارتفاع الواجهة − الفتحات");
+      add("elecPoint", Math.ceil(space.L / 4), "إنارة واجهة كل 4 م");
+      break;
+    }
+    case "roof": {
+      add("roofInsulation", g.A + g.P * ROOF_WATERPROOF_UPSTAND, "مساحة السطح + 30 سم على السور");
+      add("roofTile", g.A, "الطول × العرض");
+      add("facadeFinish", g.P * PARAPET_HEIGHT, "محيط السور × 1 م (الوش الداخلي)");
       add("elecPoint", 2, "إنارة + بريزة");
       break;
     }

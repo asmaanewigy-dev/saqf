@@ -55,6 +55,7 @@ const spaceRow = (projectId: string, sp: Space, sortOrder: number) => ({
   doors: sp.doors,
   windows: sp.windows,
   keep: sp.keep,
+  storey: sp.storey ?? 0,
   sortOrder,
 });
 
@@ -172,6 +173,7 @@ export async function getProject(
       level: p.level,
       budget: p.budget,
       reserve: p.reserve,
+      kind: p.kind,
     },
     spaces: spaceRows.map((s) => ({
       id: s.id,
@@ -182,6 +184,7 @@ export async function getProject(
       doors: s.doors,
       windows: s.windows,
       keep: s.keep,
+      storey: s.storey,
       sel: Object.fromEntries(
         sels.filter((x) => x.spaceId === s.id).map((x) => [x.itemKey, x.tier]),
       ),

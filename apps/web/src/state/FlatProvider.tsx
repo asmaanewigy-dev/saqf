@@ -1,5 +1,6 @@
 "use client";
 
+import type { ProjectKind } from "@saqf/engine";
 import {
   createContext,
   useCallback,
@@ -33,7 +34,7 @@ interface FlatContextValue {
   /** اتقرا الحفظ من الجهاز ولا لسه */
   ready: boolean;
   update: (fn: (flat: Flat) => Flat) => void;
-  loadDemo: () => void;
+  loadDemo: (kind?: ProjectKind) => void;
   startNew: () => void;
   /** الحساب: null لحد ما نسأل السيرفر */
   account: Account | null;
@@ -251,7 +252,7 @@ export function FlatProvider({ children }: { children: ReactNode }) {
   );
   // الشقة التجريبية بتحل محل الشقة الحالية (ونفس الشقة على الحساب لو متحفظة)
   const loadDemo = useCallback(
-    () => change((f) => ({ ...demoFlat(), serverId: f?.serverId })),
+    (kind?: ProjectKind) => change((f) => ({ ...demoFlat(kind), serverId: f?.serverId })),
     [change],
   );
   // شقة فاضية: مش تعديل من المستخدم، فمبتتحفظش على الحساب غير لما يعدّل فيها

@@ -38,7 +38,11 @@ export const spaceTypeEnum = pgEnum("space_type", [
   "kitchen",
   "corridor",
   "balcony",
+  "stairs",
+  "facade",
+  "roof",
 ]);
+export const projectKindEnum = pgEnum("project_kind", ["flat", "villa"]);
 export const buildingStatusEnum = pgEnum("building_status", [
   "brick",
   "plastered",
@@ -235,6 +239,8 @@ export const projects = pgTable(
     /** سقف الميزانية بالجنيه */
     budget: integer("budget").notNull(),
     reserve: boolean("reserve").notNull().default(true),
+    /** شقة ولا فيلا (تاسك #31) */
+    kind: projectKindEnum("kind").notNull().default("flat"),
     /** لينك المشاركة (للقراية بس). null = الشقة مش متشاركة */
     shareToken: text("share_token").unique(),
     createdAt: createdAt(),
@@ -275,6 +281,8 @@ export const spaces = pgTable(
     windows: smallint("windows").notNull().default(0),
     /** حيز محمي من اقتراحات التوفير */
     keep: boolean("keep").notNull().default(false),
+    /** الدور في الفيلا: 0 = الأرضي، −1 = البدروم */
+    storey: smallint("storey").notNull().default(0),
     sortOrder: integer("sort_order").notNull().default(0),
     createdAt: createdAt(),
   },
@@ -282,6 +290,7 @@ export const spaces = pgTable(
     index("spaces_project_idx").on(t.projectId),
     check("spaces_size_check", sql`${t.length} > 0 and ${t.width} > 0`),
     check("spaces_openings_check", sql`${t.doors} >= 0 and ${t.windows} >= 0`),
+    check("spaces_storey_check", sql`${t.storey} between -1 and 4`),
   ],
 );
 

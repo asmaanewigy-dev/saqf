@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { demoProject, demoSpaces, type Space } from "@saqf/engine";
+import { DEMO_CATALOG, demoProject, demoSpaces, demoVilla, totals, type Space } from "@saqf/engine";
 import {
   addSpace,
   createProject,
@@ -11,6 +11,7 @@ import {
   copyName,
   getProject,
   listProjects,
+  loadCatalog,
   replaceProject,
   seedCatalog,
   SpaceIdConflict,
@@ -36,6 +37,16 @@ describe.skipIf(!TEST_URL)("projects CRUD", () => {
     other = (await createUser(db, { email: "other@example.com" })).id;
   });
   afterAll(() => close());
+
+  it("stores a villa with its floors, stairs, facades and roof (#31)", async () => {
+    const { project, spaces } = demoVilla();
+    const withIds = spaces.map((sp) => ({ ...sp, id: randomUUID() }));
+    const p = await createProject(db, me, project, withIds);
+    expect(p.project.kind).toBe("villa");
+    expect(p.spaces).toEqual(withIds);
+    const { catalog } = await loadCatalog(db, "2026-12-01");
+    expect(totals(p.spaces, p.project, {}, catalog).total).toBeCloseTo(totals(spaces, project, {}, DEMO_CATALOG).total);
+  });
 
   it("keeps the space ids the browser made", async () => {
     const spaces = withUuids();

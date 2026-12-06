@@ -217,4 +217,63 @@ export const DEMO_CATALOG: Catalog = {
       { tier: "lux", name: "كابينة زجاج + خلاط دفن", sup: "s2", price: 21000, date: "2026-11-04" },
     ],
   },
+  stairTread: {
+    name: "رخام سلالم",
+    unit: "م ط",
+    labor: 220,
+    waste: 0.05,
+    group: "سلالم",
+    options: [
+      { tier: "eco", name: "رخام تريستا", sup: "s5", price: 520, date: "2026-11-06" },
+      { tier: "mid", name: "رخام جلالة", sup: "s5", price: 850, date: "2026-11-06" },
+      { tier: "lux", name: "جرانيت أسود أسواني", sup: "s5", price: 1450, date: "2026-11-06" },
+    ],
+  },
+  handrail: {
+    name: "درابزين",
+    unit: "م ط",
+    labor: 300,
+    group: "سلالم",
+    options: [
+      { tier: "eco", name: "حديد مشغول ودهان", sup: "s5", price: 950, date: "2026-11-01" },
+      { tier: "mid", name: "ستانلس ستيل", sup: "s5", price: 1700, date: "2026-11-01" },
+      { tier: "lux", name: "زجاج سيكوريت + ستانلس", sup: "s5", price: 3400, date: "2026-11-01" },
+    ],
+  },
+  facadeFinish: {
+    name: "تشطيب واجهات",
+    unit: "م²",
+    labor: 110,
+    waste: 0.05,
+    group: "واجهات وأسطح",
+    options: [
+      { tier: "eco", name: "دهان واجهات أكريليك", sup: "s4", price: 90, date: "2026-10-28" },
+      { tier: "mid", name: "رشة جرافيات + دهان", sup: "s4", price: 170, date: "2026-10-28" },
+      { tier: "lux", name: "تكسية حجر هاشمي", sup: "s5", price: 680, date: "2026-11-06" },
+    ],
+  },
+  roofInsulation: {
+    name: "عزل أسطح",
+    unit: "م²",
+    labor: 65,
+    waste: 0.1,
+    group: "واجهات وأسطح",
+    options: [
+      { tier: "eco", name: "عزل مائي رولات بيتومين", sup: "s5", price: 150, date: "2026-11-01" },
+      { tier: "mid", name: "عزل مائي + حراري فوم", sup: "s5", price: 280, date: "2026-11-01" },
+      { tier: "lux", name: "عزل مائي + حراري + طبقة حماية", sup: "s5", price: 440, date: "2026-11-01" },
+    ],
+  },
+  roofTile: {
+    name: "بلاط أسطح",
+    unit: "م²",
+    labor: 85,
+    waste: 0.05,
+    group: "واجهات وأسطح",
+    options: [
+      { tier: "eco", name: "بلاط أسمنتي 40×40", sup: "s5", price: 125, date: "2026-11-01" },
+      { tier: "mid", name: "إنترلوك", sup: "s5", price: 220, date: "2026-11-01" },
+      { tier: "lux", name: "بورسلين خارجي مانع للانزلاق", sup: "s1", price: 470, date: "2026-11-02" },
+    ],
+  },
 };

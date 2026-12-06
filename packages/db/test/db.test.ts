@@ -76,8 +76,8 @@ describe.skipIf(!TEST_URL)("database", () => {
           | typeof schema.products
           | typeof schema.projects,
       ) => (await db.select({ n: sql<number>`count(*)::int` }).from(t))[0]!.n;
-      expect(await count(schema.products)).toBe(39);
-      expect(await count(schema.prices)).toBe(39);
+      expect(await count(schema.products)).toBe(54);
+      expect(await count(schema.prices)).toBe(54);
       expect(await count(schema.projects)).toBe(1);
     });
 

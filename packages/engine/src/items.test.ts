@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { itemsFor, type Item, type ItemKey } from "./items";
-import type { Project, Space } from "./types";
+import { itemsFor, stairSteps, type Item, type ItemKey } from "./items";
+import { storeyName, type Project, type Space } from "./types";
 
 const brick: Pick<Project, "height" | "status"> = { height: 3, status: "brick" };
 const plastered: Pick<Project, "height" | "status"> = { height: 3, status: "plastered" };
@@ -90,5 +90,49 @@ describe("itemsFor", () => {
     expect(keys(items)).not.toContain("wallPaint");
     expect(keys(items)).not.toContain("skirting"); // 4 − 5 × 0.9 < 0
     expect(keys(items)).toContain("floorTile");
+  });
+});
+
+describe("villa spaces (#31)", () => {
+  const map = (items: Item[]) => Object.fromEntries(items.map((i) => [i.key, i.net])) as Partial<Record<ItemKey, number>>;
+
+  it("stairs: steps from the floor height, a landing, a handrail and the stairwell walls", () => {
+    // 3 م + 20 سم بلاطة ÷ 17 سم = 18.8 → 19 درجة
+    expect(stairSteps(3)).toBe(19);
+    expect(stairSteps(3.2)).toBe(20);
+    expect(stairSteps(0.17 * 10 - 0.2)).toBe(10);
+    const m = map(itemsFor(space({ type: "stairs", L: 1.2, W: 5, doors: 0, windows: 1 }), brick));
+    expect(m.stairTread).toBeCloseTo(19 * 1.2);
+    expect(m.floorTile).toBeCloseTo(2.4 * 1.2);
+    expect(m.handrail).toBeCloseTo(19 * 0.35);
+    const walls = 2 * (2.4 + 5) * 3 - 1.5 * 1.2;
+    expect(m.wallPaint).toBeCloseTo(walls);
+    expect(m.ceiling).toBeCloseTo(2.4 * 5);
+    expect(m.plaster).toBeCloseTo(walls + 2.4 * 5);
+    expect(m.elecPoint).toBe(2);
+    expect(map(itemsFor(space({ type: "stairs", L: 1.2, W: 5 }), plastered)).plaster).toBeUndefined();
+  });
+
+  it("facade: width × height minus the openings", () => {
+    const m = map(itemsFor(space({ type: "facade", L: 12, W: 9, doors: 1, windows: 6 }), brick));
+    const face = 12 * 9 - 0.9 * 2.1 - 6 * 1.5 * 1.2;
+    expect(m.facadeFinish).toBeCloseTo(face);
+    expect(m.plaster).toBeCloseTo(face);
+    expect(m.elecPoint).toBe(3);
+    expect(m.wallPaint).toBeUndefined();
+  });
+
+  it("roof: insulation turned up the parapet, tiles, and the parapet's inner face", () => {
+    const m = map(itemsFor(space({ type: "roof", L: 12, W: 10, doors: 1, windows: 0 }), brick));
+    expect(m.roofInsulation).toBeCloseTo(120 + 44 * 0.3);
+    expect(m.roofTile).toBeCloseTo(120);
+    expect(m.facadeFinish).toBeCloseTo(44);
+    expect(m.plaster).toBeUndefined();
+  });
+
+  it("names the floors", () => {
+    expect(storeyName(-1)).toBe("البدروم");
+    expect(storeyName(0)).toBe("الدور الأرضي");
+    expect(storeyName(2)).toBe("الدور التاني");
   });
 });

@@ -73,3 +73,9 @@
 .barActions { display: flex; gap: 8px; }
 .alert.bad { border-color: var(--bad); }
 .bad .alertIcon { background: var(--bad-bg); color: var(--bad); }
+/* الأدوار في الفيلا (تاسك #31) */
+.group { display: flex; flex-direction: column; gap: 8px; }
+.group + .group { margin-top: 6px; }
+.groupHead { display: flex; justify-content: space-between; align-items: baseline; padding: 0 4px; }
+.groupHead h3 { font-size: 15px; margin: 0; }
+.groupHead span { font-size: 13px; color: var(--muted); }

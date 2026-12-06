@@ -9,8 +9,39 @@ export const TIER_NAME: Record<Tier, string> = {
   lux: "فاخر",
 };
 
-/** أنواع الأحياز المدعومة حاليًا */
-export type SpaceType = "reception" | "bedroom" | "bath" | "kitchen" | "corridor" | "balcony";
+/** أنواع الأحياز المدعومة حاليًا (السلم والواجهة والسطح للفلل، تاسك #31) */
+export type SpaceType =
+  | "reception"
+  | "bedroom"
+  | "bath"
+  | "kitchen"
+  | "corridor"
+  | "balcony"
+  | "stairs"
+  | "facade"
+  | "roof";
+
+/** أحياز من بره المبنى: مش تبع دور معين */
+export const OUTDOOR_TYPES: readonly SpaceType[] = ["facade", "roof"];
+
+/** نوع المشروع: شقة، ولا فيلا أو بيت بأكتر من دور */
+export type ProjectKind = "flat" | "villa";
+
+/** الأدوار المسموحة: من البدروم (−1) لحد الدور الرابع */
+export const STOREY_MIN = -1;
+export const STOREY_MAX = 4;
+
+const STOREY_NAMES: Record<number, string> = {
+  [-1]: "البدروم",
+  0: "الدور الأرضي",
+  1: "الدور الأول",
+  2: "الدور التاني",
+  3: "الدور التالت",
+  4: "الدور الرابع",
+};
+
+/** اسم الدور: 0 ← "الدور الأرضي" */
+export const storeyName = (n: number) => STOREY_NAMES[n] ?? `الدور ${n}`;
 
 /** حالة الشقة قبل التشطيب */
 export type BuildingStatus = "brick" | "plastered";
@@ -30,6 +61,8 @@ export interface Space {
   sel: Partial<Record<string, Tier>>;
   /** حيز محمي: البدائل الأرخص مش بتتقترح فيه */
   keep: boolean;
+  /** الدور في الفيلا (0 = الأرضي). في الشقة مالوش لازمة */
+  storey?: number;
 }
 
 /** إعدادات المشروع */
@@ -44,4 +77,6 @@ export interface Project {
   budget: number;
   /** احتياطي 5٪ للمفاجآت */
   reserve: boolean;
+  /** شقة ولا فيلا (لو مش موجود: شقة) */
+  kind?: ProjectKind;
 }

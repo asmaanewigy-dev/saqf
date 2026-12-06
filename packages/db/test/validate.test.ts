@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { demoProject, demoSpaces } from "@saqf/engine";
+import { demoProject, demoSpaces, demoVilla } from "@saqf/engine";
 import {
   parseFlat,
   parseProject,
@@ -49,6 +49,17 @@ describe("validation", () => {
     expect(err(parseProject({ ...demoProject(), ...change }))).toBe(message);
   });
 
+  it("old flats without a kind or floors are still accepted (#31)", () => {
+    const { kind: _k, ...project } = demoProject();
+    const spaces = withUuids().map(({ storey: _s, ...sp }) => sp);
+    const r = parseFlat({ project, spaces });
+    expect(r.ok && r.value.project.kind).toBe("flat");
+    expect(r.ok && r.value.spaces.every((sp) => sp.storey === 0)).toBe(true);
+    const villa = demoVilla();
+    const v = parseFlat({ project: villa.project, spaces: villa.spaces.map((sp) => ({ ...sp, id: randomUUID() })) });
+    expect(v.ok && v.value.spaces.map((sp) => sp.type)).toContain("stairs");
+  });
+
   it("rejects a project with missing fields", () => {
     const { budget: _b, ...rest } = demoProject();
     expect(err(parseProject(rest))).toBe("بيانات الشقة ناقصة: budget");
@@ -56,10 +67,12 @@ describe("validation", () => {
   });
 
   it.each([
-    [{ L: 0.5 }, "الطول لازم يكون بين 1 و 12"],
+    [{ L: 0.5 }, "الطول لازم يكون بين 1 و 30"],
     [{ W: Number.NaN }, "العرض لازم يكون رقم"],
     [{ doors: 1.5 }, "عدد الأبواب لازم يكون رقم صحيح"],
-    [{ windows: 4 }, "عدد الشبابيك لازم يكون بين 0 و 3"],
+    [{ windows: 21 }, "عدد الشبابيك لازم يكون بين 0 و 20"],
+    [{ storey: 5 }, "الدور لازم يكون بين -1 و 4"],
+    [{ storey: 0.5 }, "الدور لازم يكون رقم صحيح"],
     [{ type: "garage" }, "نوع الحيز مش من القيم المسموحة"],
     [{ sel: { floorTile: "gold" } }, "مستوى floorTile مش من القيم المسموحة"],
     [{ sel: { jacuzzi: "lux" } }, "البند jacuzzi مش موجود"],
@@ -96,6 +109,8 @@ describe("validation", () => {
     });
     expect(err(parseProjectPatch({}))).toBe("مفيش حاجة تتعدّل");
     expect(err(parseSpacePatch({ unknown: 1 }))).toBe("مفيش حاجة تتعدّل");
-    expect(err(parseSpacePatch({ L: 20 }))).toBe("الطول لازم يكون بين 1 و 12");
+    expect(err(parseSpacePatch({ L: 31 }))).toBe("الطول لازم يكون بين 1 و 30");
+    expect(parseSpacePatch({ storey: -1 })).toEqual({ ok: true, value: { storey: -1 } });
+    expect(err(parseProjectPatch({ kind: "tower" }))).toBe("نوع المشروع مش من القيم المسموحة");
   });
 });

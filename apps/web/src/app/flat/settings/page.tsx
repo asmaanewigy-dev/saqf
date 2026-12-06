@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { TIER_NAME, type BuildingStatus, type Tier } from "@saqf/engine";
+import { TIER_NAME, type BuildingStatus, type ProjectKind, type Tier } from "@saqf/engine";
 import {
   Button,
   Card,
@@ -26,6 +26,11 @@ const STATUS_OPTIONS = [
   ["brick", "طوب أحمر"],
   ["plastered", "محارة جاهزة"],
 ] as const satisfies readonly (readonly [BuildingStatus, string])[];
+
+const KIND_OPTIONS = [
+  ["flat", "شقة"],
+  ["villa", "فيلا أو بيت"],
+] as const satisfies readonly (readonly [ProjectKind, string])[];
 
 const LEVEL_OPTIONS = (["eco", "mid", "lux"] as const).map(
   (t) => [t, TIER_NAME[t]] as const,
@@ -51,7 +56,7 @@ export default function SettingsPage() {
   };
 
   const reset = () => {
-    loadDemo();
+    loadDemo(project.kind);
     setConfirmReset(false);
     toast("رجعنا للبيانات التجريبية");
     router.push("/flat");
@@ -84,6 +89,22 @@ export default function SettingsPage() {
         )}
       </div>
 
+      <div className={s.group}>
+        <b>نوع المبنى</b>
+        <ChipSelect
+          label="نوع المبنى"
+          value={project.kind ?? "flat"}
+          options={KIND_OPTIONS}
+          onChange={(kind) => setProject({ kind })}
+        />
+        {project.kind === "villa" && (
+          <p className={s.hint}>
+            في الفيلا كل حيز بيبقى في دور، وتقدر تضيف السلم والواجهات والسطح.
+          </p>
+        )}
+      </div>
+
+      {project.kind !== "villa" && (
       <div>
         <label htmlFor="flat-floor" className={s.label}>
           الدور (اختياري)
@@ -97,9 +118,10 @@ export default function SettingsPage() {
           onChange={(e) => setProject({ floor: e.target.value })}
         />
       </div>
+      )}
 
       <Stepper
-        label="ارتفاع السقف"
+        label={project.kind === "villa" ? "ارتفاع الدور" : "ارتفاع السقف"}
         display={`${formatDecimal(project.height)} m`}
         onDecrease={() =>
           setProject({ height: stepHeight(project.height, -1) })

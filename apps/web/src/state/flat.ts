@@ -1,6 +1,8 @@
 import {
   demoProject,
   demoSpaces,
+  demoVilla,
+  type ProjectKind,
   type Project,
   type Quotes,
   type Space,
@@ -25,12 +27,10 @@ export const STORAGE_KEY = "saqf-flat-v1";
 const withUuids = (spaces: Space[]) =>
   spaces.map((s) => (isUuid(s.id) ? s : { ...s, id: uuid() }));
 
-export const demoFlat = (): Flat => ({
-  project: demoProject(),
-  spaces: withUuids(demoSpaces()),
-  quotes: {},
-  dirty: true,
-});
+export const demoFlat = (kind: ProjectKind = "flat"): Flat => {
+  const demo = kind === "villa" ? demoVilla() : { project: demoProject(), spaces: demoSpaces() };
+  return { project: demo.project, spaces: withUuids(demo.spaces), quotes: {}, dirty: true };
+};
 
 /** شقة جديدة فاضية */
 export const newFlat = (): Flat => ({
@@ -42,6 +42,7 @@ export const newFlat = (): Flat => ({
     level: "mid",
     budget: 250000,
     reserve: true,
+    kind: "flat",
   },
   spaces: [],
   quotes: {},

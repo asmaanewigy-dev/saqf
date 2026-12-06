@@ -6,12 +6,13 @@ import { useFlat } from "@/state/FlatProvider";
 
 /**
  * بيجهز الشقة قبل ما الشاشات تظهر:
- * ?demo=1 بيحمّل الشقة التجريبية مرة واحدة ويشيل الـ ?demo=1 من العنوان،
+ * ?demo=1 بيحمّل الشقة التجريبية (و ?demo=villa الفيلا التجريبية) مرة واحدة ويشيل الـ ?demo=1 من العنوان،
  * ولو مفيش شقة محفوظة بيبدأ شقة جديدة فاضية.
  */
 function Gate({ children }: { children: ReactNode }) {
   const { flat, ready, loadDemo, startNew } = useFlat();
-  const wantsDemo = useSearchParams().get("demo") === "1";
+  const demo = useSearchParams().get("demo");
+  const wantsDemo = demo === "1" || demo === "villa";
   const handled = useRef(false);
   const [settled, setSettled] = useState(false);
 
@@ -19,13 +20,13 @@ function Gate({ children }: { children: ReactNode }) {
     if (!ready || handled.current) return;
     handled.current = true;
     if (wantsDemo) {
-      loadDemo();
+      loadDemo(demo === "villa" ? "villa" : "flat");
       window.history.replaceState(null, "", window.location.pathname);
     } else if (!flat) {
       startNew();
     }
     setSettled(true);
-  }, [ready, wantsDemo, flat, loadDemo, startNew]);
+  }, [ready, wantsDemo, demo, flat, loadDemo, startNew]);
 
   if (!settled || !flat) return <p style={{ padding: 18, color: "var(--muted)" }}>بنحمّل شقتك…</p>;
   return <>{children}</>;

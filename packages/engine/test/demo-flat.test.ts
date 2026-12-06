@@ -14,9 +14,10 @@ const round = (x: number) => Math.round(x);
 describe("demo flat", () => {
   it("is the same flat as the prototype's demo", () => {
     const S = prototypeSeed();
-    expect(spaces).toEqual(S.spaces);
+    // الدور ونوع المشروع اتضافوا بعد الـ prototype (تاسك #31)
+    expect(spaces).toEqual(S.spaces.map((sp) => ({ ...sp, storey: 0 })));
     const { started: _started, ...rest } = { started: false, ...S.project };
-    expect(project).toEqual(rest);
+    expect(project).toEqual({ ...rest, kind: "flat" });
   });
 
   it("returns a fresh copy every time", () => {
