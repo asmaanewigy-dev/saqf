@@ -1,8 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // محرك الحساب مكتوب TypeScript ومش متبني، فـ Next بيبنيه مع الموقع
-  transpilePackages: ["@saqf/engine"],
+  // المحرك وقاعدة البيانات مكتوبين TypeScript ومش متبنيين، فـ Next بيبنيهم مع الموقع
+  transpilePackages: ["@saqf/engine", "@saqf/db"],
 };
 
 export default nextConfig;

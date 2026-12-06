@@ -1,0 +1,17 @@
+.card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.card > div {
+  flex: 1;
+}
+.card b {
+  display: block;
+}
+.card small {
+  display: block;
+  color: var(--muted);
+  font-size: 12.5px;
+  margin-top: 2px;
+}

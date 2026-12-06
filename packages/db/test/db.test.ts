@@ -10,35 +10,28 @@ import {
   totals,
 } from "@saqf/engine";
 import {
-  createDb,
   createProject,
   createUser,
   getProject,
   loadCatalog,
-  migrateDb,
   schema,
   seedCatalog,
   seedDemo,
   type Db,
 } from "../src";
+import { freshDb, TEST_URL } from "./fresh-db";
 
 /*
  * الاختبارات دي محتاجة PostgreSQL حقيقي. بتمسح قاعدة البيانات اللي في TEST_DATABASE_URL وتبنيها من الأول،
  * فمتحطش فيها رابط قاعدة بيانات فيها بيانات مهمة.
  * لو المتغير مش موجود الاختبارات بتتخطى (في CI موجود دايمًا).
  */
-const url = process.env.TEST_DATABASE_URL;
-
-describe.skipIf(!url)("database", () => {
+describe.skipIf(!TEST_URL)("database", () => {
   let db: Db;
   let close: () => Promise<void>;
 
   beforeAll(async () => {
-    ({ db, close } = createDb(url!));
-    await db.execute(
-      sql`drop schema if exists public cascade; drop schema if exists drizzle cascade; create schema public;`,
-    );
-    await migrateDb(db);
+    ({ db, close } = await freshDb());
   });
   afterAll(() => close());
 
@@ -48,9 +41,11 @@ describe.skipIf(!url)("database", () => {
     );
     expect(rows.map((r) => r.table_name)).toEqual([
       "catalog_items",
+      "login_codes",
       "prices",
       "products",
       "projects",
+      "sessions",
       "space_selections",
       "spaces",
       "suppliers",
@@ -91,13 +86,11 @@ describe.skipIf(!url)("database", () => {
         .select()
         .from(schema.products)
         .where(eq(schema.products.itemKey, "floorTile"));
-      await db
-        .insert(schema.prices)
-        .values({
-          productId: product!.id,
-          price: 999,
-          validFrom: "2027-01-10",
-        });
+      await db.insert(schema.prices).values({
+        productId: product!.id,
+        price: 999,
+        validFrom: "2027-01-10",
+      });
       const before = await loadCatalog(db, "2027-01-09");
       const after = await loadCatalog(db, "2027-01-10");
       const opt = (c: typeof before.catalog) =>
@@ -125,13 +118,11 @@ describe.skipIf(!url)("database", () => {
     it("rejects bad prices", async () => {
       const [product] = await db.select().from(schema.products).limit(1);
       await expect(
-        db
-          .insert(schema.prices)
-          .values({
-            productId: product!.id,
-            price: 0,
-            validFrom: "2027-02-01",
-          }),
+        db.insert(schema.prices).values({
+          productId: product!.id,
+          price: 0,
+          validFrom: "2027-02-01",
+        }),
       ).rejects.toThrow();
     });
 
@@ -182,6 +173,15 @@ describe.skipIf(!url)("database", () => {
       );
     });
 
+    it("only shows a project to its owner", async () => {
+      const owner = await createUser(db, { email: "owner@example.com" });
+      const other = await createUser(db, { email: "other@example.com" });
+      const p = await createProject(db, owner.id, demoProject(), demoSpaces());
+      expect(await getProject(db, p.id, owner.id)).not.toBeNull();
+      expect(await getProject(db, p.id, other.id)).toBeNull();
+      expect(await getProject(db, "not-a-uuid", owner.id)).toBeNull();
+    });
+
     it("returns null for a missing project and handles an empty one", async () => {
       expect(
         await getProject(db, "00000000-0000-0000-0000-000000000000"),
@@ -220,15 +220,13 @@ describe.skipIf(!url)("database", () => {
     it("rejects impossible spaces", async () => {
       const [p] = await db.select().from(schema.projects).limit(1);
       await expect(
-        db
-          .insert(schema.spaces)
-          .values({
-            projectId: p!.id,
-            type: "bedroom",
-            name: "x",
-            length: 0,
-            width: 3,
-          }),
+        db.insert(schema.spaces).values({
+          projectId: p!.id,
+          type: "bedroom",
+          name: "x",
+          length: 0,
+          width: 3,
+        }),
       ).rejects.toThrow();
     });
   });

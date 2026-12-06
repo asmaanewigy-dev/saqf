@@ -53,6 +53,9 @@ export default function Splash() {
         <Link href="/flat?demo=1" className={`${btn.btn} ${btn.outline} ${btn.onHero}`}>
           جرّب بشقة تجريبية
         </Link>
+        <Link href="/login" className={s.login}>
+          عندك حساب؟ سجّل دخول
+        </Link>
       </div>
     </main>
   );

@@ -1,5 +1,6 @@
 // npm run db:migrate -w @saqf/db — يطبّق الـ migrations على DATABASE_URL
-import { createDb, migrateDb } from "./client";
+import { createDb } from "./client";
+import { migrateDb } from "./migrations";
 
 const url = process.env.DATABASE_URL;
 if (!url) throw new Error("لازم تحدد DATABASE_URL");

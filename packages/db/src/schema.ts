@@ -143,12 +143,58 @@ export const prices = pgTable(
 
 // ---------- بيانات المستخدم ----------
 
-export const users = pgTable("users", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  email: text("email").notNull().unique(),
-  name: text("name").notNull(),
-  createdAt: createdAt(),
-});
+/** المستخدمين: بيسجّلوا بالإيميل أو برقم الموبايل (واحد منهم على الأقل) */
+export const users = pgTable(
+  "users",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** إيميل بحروف صغيرة */
+    email: text("email").unique(),
+    /** رقم موبايل مصري بالصيغة الدولية: +201XXXXXXXXX */
+    phone: text("phone").unique(),
+    name: text("name").notNull().default(""),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    check(
+      "users_contact_check",
+      sql`${t.email} is not null or ${t.phone} is not null`,
+    ),
+  ],
+);
+
+/**
+ * أكواد الدخول (OTP) اللي بتتبعت للمستخدم. بنخزن hash للكود مش الكود نفسه،
+ * والكود بيخلص بعد وقت قصير وليه عدد محاولات محدود.
+ */
+export const loginCodes = pgTable(
+  "login_codes",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** الإيميل أو الموبايل بعد توحيد الصيغة */
+    target: text("target").notNull(),
+    codeHash: text("code_hash").notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    attempts: smallint("attempts").notNull().default(0),
+    consumedAt: timestamp("consumed_at", { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("login_codes_target_idx").on(t.target, t.createdAt)],
+);
+
+/** جلسات الدخول. الـ id هو hash للتوكن اللي في الكوكي، فلو القاعدة اتسربت التوكنات متتسرقش. */
+export const sessions = pgTable(
+  "sessions",
+  {
+    id: text("id").primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("sessions_user_idx").on(t.userId)],
+);
 
 /** مشروع = شقة واحدة للمستخدم */
 export const projects = pgTable(

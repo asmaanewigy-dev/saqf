@@ -18,6 +18,7 @@ import {
   DEFAULT_FLAT_NAME,
   stepHeight,
 } from "@/lib/settings";
+import { AccountCard } from "@/components/account/AccountCard";
 import { useFlat } from "@/state/FlatProvider";
 import s from "./settings.module.css";
 
@@ -59,6 +60,8 @@ export default function SettingsPage() {
   return (
     <div className={s.page}>
       <h1 className={s.title}>إعدادات الشقة</h1>
+
+      <AccountCard />
 
       <div>
         <label htmlFor="flat-name" className={s.label}>
