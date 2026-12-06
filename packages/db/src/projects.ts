@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { and, asc, count, desc, eq, inArray, max } from "drizzle-orm";
 import type { Project, Space, Tier } from "@saqf/engine";
 import type { Db } from "./client";
@@ -332,4 +333,30 @@ export async function deleteSpace(
     await touch(tx, projectId);
     return getProject(tx, projectId);
   });
+}
+
+/** أقصى طول لاسم الشقة (زي الواجهة) */
+const NAME_MAX = 40;
+
+/** اسم النسخة: "نسخة من شقة سموحة"، ولو طويل بيتقص */
+export const copyName = (name: string) =>
+  `نسخة من ${name}`.slice(0, NAME_MAX).trim();
+
+/**
+ * ينسخ شقة بكل أحيازها واختياراتها في شقة جديدة لنفس المستخدم (أكواد أحياز جديدة).
+ * مفيد لو عايز يجرّب سيناريو تاني (مثلاً تشطيب فاخر) من غير ما يبوّظ الأصلية.
+ */
+export async function duplicateProject(
+  db: Db,
+  id: string,
+  ownerId: string,
+): Promise<StoredProject | null> {
+  const source = await getProject(db, id, ownerId);
+  if (!source) return null;
+  return createProject(
+    db,
+    ownerId,
+    { ...source.project, name: copyName(source.project.name) },
+    source.spaces.map((s) => ({ ...s, id: randomUUID() })),
+  );
 }

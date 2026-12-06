@@ -7,6 +7,8 @@ export {
   createUser,
   deleteProject,
   deleteSpace,
+  duplicateProject,
+  copyName,
   getProject,
   listProjects,
   replaceProject,

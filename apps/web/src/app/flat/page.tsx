@@ -16,7 +16,7 @@ const rampColor = (i: number) => RAMP[Math.min(i, RAMP.length - 1)]!;
 
 /** شاشة الشقة الرئيسية (تاسك #11) */
 export default function FlatHome() {
-  const { flat } = useFlat();
+  const { flat, account } = useFlat();
   if (!flat) return null;
   const { project, spaces, quotes } = flat;
 
@@ -45,9 +45,16 @@ export default function FlatHome() {
           </div>
           <h1 className={s.name}>{project.name}</h1>
         </div>
-        <Link href="/flat/settings" aria-label="إعدادات الشقة" className={ui.iconBtn}>
-          <Icon name="edit" />
-        </Link>
+        <div className={s.barActions}>
+          {account?.user && (
+            <Link href="/flat/projects" aria-label="شققي" className={ui.iconBtn}>
+              <Icon name="list" />
+            </Link>
+          )}
+          <Link href="/flat/settings" aria-label="إعدادات الشقة" className={ui.iconBtn}>
+            <Icon name="edit" />
+          </Link>
+        </div>
       </div>
 
       <section className={s.hero} aria-label="التكلفة التقديرية">

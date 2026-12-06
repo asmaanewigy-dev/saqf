@@ -94,12 +94,13 @@ npm run db:seed -w @saqf/db
 
 | الطلب | بيعمل إيه |
 |---|---|
-| `GET /api/projects` | لستة شققي |
+| `GET /api/projects` | لستة شققي (ومع كل شقة إجماليها والمتاح من ميزانيتها) |
 | `POST /api/projects` | شقة جديدة `{ project, spaces }` |
 | `GET /api/projects/:id` | الشقة بأحيازها واختياراتها |
 | `PUT /api/projects/:id` | استبدال الشقة كلها (اللي الموقع بيستخدمه في المزامنة) |
 | `PATCH /api/projects/:id` | تعديل جزء من الإعدادات `{ budget: 300000 }` |
 | `DELETE /api/projects/:id` | مسح الشقة |
+| `POST /api/projects/:id/duplicate` | نسخة جديدة من الشقة بكل أحيازها |
 | `POST /api/projects/:id/spaces` | إضافة حيز |
 | `PATCH /api/projects/:id/spaces/:spaceId` | تعديل حيز أو اختيارات خاماته `{ sel: { floorTile: "eco" } }` |
 | `DELETE /api/projects/:id/spaces/:spaceId` | مسح حيز |

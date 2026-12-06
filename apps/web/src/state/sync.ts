@@ -26,6 +26,17 @@ export interface ServerProject {
   spaces: Space[];
 }
 
+/** شقة في لستة "شققي" */
+export interface ProjectListItem {
+  id: string;
+  name: string;
+  updatedAt: string;
+  spaceCount: number;
+  total: number;
+  /** المتاح من الميزانية بعد الاحتياطي */
+  cap: number;
+}
+
 /** اللي بيتبعت للسيرفر: الإعدادات والأحياز بس */
 export const payload = (f: Flat) => ({ project: f.project, spaces: f.spaces });
 
@@ -86,15 +97,10 @@ async function call<T>(
 export const api = {
   me: () => call<Account>("GET", "/api/auth/me"),
   logout: () => call<{ ok: true }>("POST", "/api/auth/logout"),
-  list: () =>
-    call<{
-      projects: {
-        id: string;
-        name: string;
-        updatedAt: string;
-        spaceCount: number;
-      }[];
-    }>("GET", "/api/projects"),
+  list: () => call<{ projects: ProjectListItem[] }>("GET", "/api/projects"),
+  duplicate: (id: string) =>
+    call<ServerProject>("POST", `/api/projects/${id}/duplicate`),
+  remove: (id: string) => call<null>("DELETE", `/api/projects/${id}`),
   get: (id: string) => call<ServerProject>("GET", `/api/projects/${id}`),
   create: (f: Flat) => call<ServerProject>("POST", "/api/projects", payload(f)),
   replace: (id: string, f: Flat) =>

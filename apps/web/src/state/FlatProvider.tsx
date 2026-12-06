@@ -39,6 +39,12 @@ interface FlatContextValue {
   sync: SyncStatus;
   /** خروج: بيمسح الشقة من الجهاز كمان (عشان لو الجهاز مشترك) */
   signOut: () => Promise<void>;
+  /** يفتح شقة تانية من الحساب. بيرجّع false لو مقدرش */
+  openProject: (id: string) => Promise<boolean>;
+  /** يبدأ شقة جديدة فاضية على الحساب */
+  createProject: () => Promise<void>;
+  /** قبل ما نعمل حاجة على السيرفر: يحفظ أي تعديل لسه ما اتبعتش */
+  flush: () => Promise<void>;
 }
 
 const FlatContext = createContext<FlatContextValue | null>(null);
@@ -62,7 +68,10 @@ export function FlatProvider({ children }: { children: ReactNode }) {
   const signedIn = useRef(false);
   /** بيزيد مع كل تعديل من المستخدم، عشان نعرف لو عدّل وإحنا بنحفظ */
   const version = useRef(0);
-  const pushing = useRef(false);
+  /** بيزيد لما نفتح شقة تانية، عشان رد حفظ الشقة القديمة ميتكتبش على الجديدة */
+  const epoch = useRef(0);
+  /** الحفظ اللي شغال دلوقتي (حفظ واحد بس في نفس الوقت) */
+  const inflight = useRef<Promise<void> | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const set = useCallback((next: Flat | null) => {
@@ -73,45 +82,66 @@ export function FlatProvider({ children }: { children: ReactNode }) {
   // ---------- الحفظ على السيرفر ----------
 
   const push = useCallback(async (): Promise<void> => {
+    while (inflight.current) await inflight.current;
     const f = latest.current;
     if (!f?.dirty || !signedIn.current) return;
-    if (pushing.current)
-      return void (timer.current = setTimeout(() => void push(), PUSH_DELAY));
-    pushing.current = true;
     const v = version.current;
-    setSync("syncing");
-    try {
-      let res = f.serverId
-        ? await api.replace(f.serverId, f)
-        : await api.create(f);
-      // الشقة اتمسحت من السيرفر (أو مش بتاعته): نحفظها كشقة جديدة
-      if (res.status === 404 && f.serverId) res = await api.create(f);
-      if (res.status === 401) {
-        signedIn.current = false;
-        setAccount((a) => a && { ...a, user: null });
-        setSync("local");
-      } else if (res.data && (res.status === 200 || res.status === 201)) {
-        const cur = latest.current;
-        if (cur)
-          set({
-            ...cur,
-            serverId: res.data.id,
-            dirty: version.current !== v ? true : undefined,
-          });
-        setSync(version.current !== v ? "syncing" : "saved");
-      } else {
-        setSync("error");
-        timer.current = setTimeout(() => void push(), RETRY_DELAY);
+    const e = epoch.current;
+    let retry = false;
+
+    const run = (async () => {
+      setSync("syncing");
+      try {
+        let res = f.serverId
+          ? await api.replace(f.serverId, f)
+          : await api.create(f);
+        // الشقة اتمسحت من السيرفر (أو مش بتاعته): نحفظها كشقة جديدة
+        if (res.status === 404 && f.serverId) res = await api.create(f);
+        if (epoch.current !== e) return; // فتح شقة تانية وإحنا بنحفظ
+        if (res.status === 401) {
+          signedIn.current = false;
+          setAccount((a) => a && { ...a, user: null });
+          setSync("local");
+        } else if (res.data && (res.status === 200 || res.status === 201)) {
+          const cur = latest.current;
+          const changed = version.current !== v;
+          if (cur)
+            set({
+              ...cur,
+              serverId: res.data.id,
+              dirty: changed ? true : undefined,
+            });
+          setSync(changed ? "syncing" : "saved");
+        } else {
+          setSync("error");
+          retry = true;
+        }
+      } catch {
+        // مفيش نت: التغييرات متحفظة على الجهاز، ونحاول تاني
+        if (epoch.current === e) {
+          setSync("error");
+          retry = true;
+        }
       }
-    } catch {
-      // مفيش نت: التغييرات متحفظة على الجهاز، ونحاول تاني
-      setSync("error");
-      timer.current = setTimeout(() => void push(), RETRY_DELAY);
+    })();
+    inflight.current = run;
+    try {
+      await run;
     } finally {
-      pushing.current = false;
+      inflight.current = null;
     }
-    if (version.current !== v) await push();
+    if (retry) {
+      clearTimeout(timer.current);
+      timer.current = setTimeout(() => void push(), RETRY_DELAY);
+    } else if (epoch.current === e && version.current !== v) await push();
   }, [set]);
+
+  /** يستنى أي حفظ شغال، ويحفظ أي تعديل لسه ما اتبعتش */
+  const flush = useCallback(async () => {
+    clearTimeout(timer.current);
+    if (inflight.current) await inflight.current;
+    if (latest.current?.dirty && signedIn.current) await push();
+  }, [push]);
 
   const schedule = useCallback(() => {
     clearTimeout(timer.current);
@@ -200,16 +230,39 @@ export function FlatProvider({ children }: { children: ReactNode }) {
   const startNew = useCallback(() => set(newFlat()), [set]);
 
   const signOut = useCallback(async () => {
-    clearTimeout(timer.current);
     // آخر محاولة نحفظ قبل ما نخرج
-    if (latest.current?.dirty && signedIn.current) await push();
+    await flush().catch(() => undefined);
     await api.logout().catch(() => undefined);
     signedIn.current = false;
+    epoch.current++;
     clearFlat(storage());
     set(null);
     setAccount((a) => a && { ...a, user: null });
     setSync("local");
-  }, [push, set]);
+  }, [flush, set]);
+
+  const openProject = useCallback(
+    async (id: string) => {
+      await flush();
+      const res = await api.get(id).catch(() => null);
+      if (!res?.data || res.status !== 200) return false;
+      epoch.current++;
+      version.current++;
+      // العروض متربطة بالشقة اللي على الجهاز، فمش بتتنقل لشقة تانية
+      set(fromServer(res.data, null));
+      setSync("saved");
+      return true;
+    },
+    [flush, set],
+  );
+
+  const createProject = useCallback(async () => {
+    await flush();
+    epoch.current++;
+    version.current++;
+    set({ ...newFlat(), dirty: true });
+    await push();
+  }, [flush, push, set]);
 
   return (
     <FlatContext.Provider
@@ -222,6 +275,9 @@ export function FlatProvider({ children }: { children: ReactNode }) {
         account,
         sync,
         signOut,
+        openProject,
+        createProject,
+        flush,
       }}
     >
       {children}

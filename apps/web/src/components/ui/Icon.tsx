@@ -13,6 +13,7 @@ const PATHS = {
   check: <path d="M5 12l5 5 9-10" />,
   plus: <path d="M6 12h12M12 6v12" />,
   minus: <path d="M6 12h12" />,
+  list: <path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" />,
   home: (
     <>
       <path d="M3 6h18" />

@@ -70,3 +70,4 @@
 
 .empty { background: var(--card); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 12px; text-align: center; }
 .empty p { margin: 0; color: var(--muted); }
+.barActions { display: flex; gap: 8px; }

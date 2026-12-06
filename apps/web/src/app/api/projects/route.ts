@@ -1,18 +1,25 @@
 import { NextResponse } from "next/server";
-import { createProject, listProjects, parseFlat } from "@saqf/db";
+import { totals, usableBudget } from "@saqf/engine";
+import { createProject, getProject, listProjects, parseFlat } from "@saqf/db";
 import { projectJson, withUser } from "@/server/api";
 import { fail, readJson } from "@/server/http";
 
-/** لستة شقق المستخدم */
+/** لستة شقق المستخدم، ومع كل شقة إجماليها والمتاح من ميزانيتها (بعد الاحتياطي) */
 export function GET(req: Request) {
   return withUser(req, async ({ db, userId }) => {
     const list = await listProjects(db, userId);
-    return NextResponse.json({
-      projects: list.map((p) => ({
-        ...p,
-        updatedAt: p.updatedAt.toISOString(),
-      })),
-    });
+    const projects = await Promise.all(
+      list.map(async (p) => {
+        const full = await getProject(db, p.id, userId);
+        return {
+          ...p,
+          updatedAt: p.updatedAt.toISOString(),
+          total: full ? Math.round(totals(full.spaces, full.project).total) : 0,
+          cap: full ? Math.round(usableBudget(full.project)) : 0,
+        };
+      }),
+    );
+    return NextResponse.json({ projects });
   });
 }
 

@@ -7,6 +7,8 @@ import {
   createUser,
   deleteProject,
   deleteSpace,
+  duplicateProject,
+  copyName,
   getProject,
   listProjects,
   replaceProject,
@@ -176,5 +178,56 @@ describe.skipIf(!TEST_URL)("projects CRUD", () => {
     expect(await getProject(db, p.id)).toBeNull();
     expect(await deleteProject(db, p.id, me)).toBe(false);
     expect(await deleteProject(db, "not-a-uuid", me)).toBe(false);
+  });
+});
+
+describe.skipIf(!TEST_URL)("duplicating a flat", () => {
+  let db: Db;
+  let close: () => Promise<void>;
+  beforeAll(async () => {
+    ({ db, close } = await freshDb());
+    await seedCatalog(db);
+  });
+  afterAll(() => close());
+
+  it("copies everything into a new flat with new space ids", async () => {
+    const me = (await createUser(db, { email: "dup@example.com" })).id;
+    const spaces = withUuids();
+    spaces[0]!.sel = { floorTile: "lux" };
+    spaces[1]!.keep = true;
+    const original = await createProject(db, me, demoProject(), spaces);
+
+    const copy = (await duplicateProject(db, original.id, me))!;
+    expect(copy.id).not.toBe(original.id);
+    expect(copy.project).toEqual({
+      ...demoProject(),
+      name: "نسخة من شقة سموحة",
+    });
+    expect(copy.spaces.map(({ id: _id, ...s }) => s)).toEqual(
+      spaces.map(({ id: _id, ...s }) => s),
+    );
+    expect(
+      copy.spaces.some((s) => original.spaces.some((o) => o.id === s.id)),
+    ).toBe(false);
+
+    // تعديل النسخة مش بيأثر على الأصل
+    await deleteSpace(db, copy.id, me, copy.spaces[0]!.id);
+    expect((await getProject(db, original.id))!.spaces).toEqual(
+      original.spaces,
+    );
+    expect((await listProjects(db, me)).length).toBe(2);
+  });
+
+  it("only the owner can copy", async () => {
+    const owner = (await createUser(db, { email: "o@example.com" })).id;
+    const thief = (await createUser(db, { email: "t@example.com" })).id;
+    const p = await createProject(db, owner, demoProject(), withUuids());
+    expect(await duplicateProject(db, p.id, thief)).toBeNull();
+    expect(await listProjects(db, thief)).toEqual([]);
+  });
+
+  it("keeps copy names within the limit", () => {
+    expect(copyName("x".repeat(40))).toHaveLength(40);
+    expect(copyName("شقتي")).toBe("نسخة من شقتي");
   });
 });

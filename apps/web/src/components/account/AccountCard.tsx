@@ -38,6 +38,9 @@ export function AccountCard() {
             >
               {SYNC_TEXT[sync]}
             </small>
+            <Link href="/flat/projects" className={s.more}>
+              كل شققي ←
+            </Link>
           </div>
           <Button
             variant="outline"
