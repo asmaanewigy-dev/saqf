@@ -18,6 +18,8 @@ export interface ProductOption {
   price: number;
   /** تاريخ السعر (YYYY-MM-DD) */
   date: string;
+  /** السعر صالح لكام يوم من تاريخه (لو مش موجود: DEFAULT_VALID_DAYS) */
+  validDays?: number;
   /** شكل البلاط في الواجهة: لون الخلفية ومقاس المربعات */
   swatch?: { color: string; size: string };
 }

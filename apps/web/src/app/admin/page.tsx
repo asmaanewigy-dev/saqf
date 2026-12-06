@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import type { AdminItem, AdminProduct, AdminSupplier } from "@saqf/db";
-import { TIER_NAME, type Unit } from "@saqf/engine";
+import { priceStatus, TIER_NAME, todayIso, type Unit } from "@saqf/engine";
 import { Logo } from "@/components/brand/Logo";
 import { Button, Sheet, useToast } from "@/components/ui";
-import { changed, daysSince, numText, percentToWaste, readNumber, wasteToPercent } from "@/lib/adminForm";
+import { changed, numText, percentToWaste, readNumber, wasteToPercent } from "@/lib/adminForm";
 import { formatDateAr, formatInt } from "@/lib/format";
 import { call, type AdminData, type PriceRow } from "./api";
 import s from "./admin.module.css";
@@ -79,7 +79,8 @@ function Blocked({ status, error }: { status: number; error: string }) {
 // ---------- البنود ----------
 
 /** السعر عدّى مدة صلاحيته */
-const stale = (p: AdminProduct) => p.priceDate !== null && p.validDays !== null && daysSince(p.priceDate) > p.validDays;
+const stale = (p: AdminProduct) =>
+  p.priceDate !== null && priceStatus({ date: p.priceDate, validDays: p.validDays ?? undefined }, todayIso()) === "stale";
 
 function ItemsTab({ data, refresh }: { data: AdminData; refresh: () => Promise<void> }) {
   const [open, setOpen] = useState<string | null>(null);
@@ -287,6 +288,19 @@ function ProductEditor({ product, unit, suppliers, refresh }: { product: AdminPr
     await refresh();
   };
 
+  /** المورد أكّد إن السعر ما اتغيرش: نسجّله تاني بتاريخ النهارده */
+  const confirmPrice = async () => {
+    if (product.price === null) return;
+    setBusy(true);
+    setError("");
+    const res = await call("PATCH", `/api/admin/products/${product.id}`, { price: product.price });
+    setBusy(false);
+    if (!res.ok) return setError(res.error);
+    toast("اتأكد السعر بتاريخ النهارده");
+    setHistory(null);
+    await refresh();
+  };
+
   const showHistory = async () => {
     const res = await call<{ prices: PriceRow[] }>("GET", `/api/admin/products/${product.id}/prices`);
     if (res.ok) setHistory(res.data.prices);
@@ -328,6 +342,11 @@ function ProductEditor({ product, unit, suppliers, refresh }: { product: AdminPr
         <p className={s.error} role="alert">
           {error}
         </p>
+      )}
+      {stale(product) && product.price !== null && (
+        <button type="button" className={s.confirm} onClick={() => void confirmPrice()} disabled={busy}>
+          ✓ السعر لسه <span className="n">{formatInt(product.price)}</span> (سألت المورد النهارده)
+        </button>
       )}
       <div className={s.actions}>
         <Button type="submit" variant="blue" size="sm" disabled={busy}>

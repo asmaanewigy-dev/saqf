@@ -1,6 +1,7 @@
 import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
+  DEFAULT_VALID_DAYS,
   DEMO_CATALOG,
   DEMO_SUPPLIERS,
   demoProject,
@@ -58,7 +59,11 @@ describe.skipIf(!TEST_URL)("database", () => {
 
     it("round-trips the demo catalog exactly", async () => {
       const { catalog, suppliers } = await loadCatalog(db, "2026-12-01");
-      expect(catalog).toEqual(DEMO_CATALOG);
+      // نفس الكتالوج بالظبط، ومع كل سعر مدة صلاحيته (الافتراضي 30 يوم)
+      const withDays = structuredClone(DEMO_CATALOG);
+      for (const item of Object.values(withDays))
+        for (const o of item.options) o.validDays = DEFAULT_VALID_DAYS;
+      expect(catalog).toEqual(withDays);
       expect(suppliers).toEqual(DEMO_SUPPLIERS);
     });
 
@@ -103,6 +108,7 @@ describe.skipIf(!TEST_URL)("database", () => {
       expect(opt(after.catalog)).toMatchObject({
         price: 999,
         date: "2027-01-10",
+        validDays: 30,
       });
       await db
         .delete(schema.prices)

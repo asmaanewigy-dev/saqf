@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { savings, spaceTotal, totals, usableBudget } from "@saqf/engine";
+import { savings, spaceTotal, stalePrices, todayIso, totals, usableBudget } from "@saqf/engine";
 import { Plan } from "@/components/plan/Plan";
 import { Icon } from "@/components/ui";
 import ui from "@/components/ui/ui.module.css";
@@ -31,6 +31,7 @@ export default function FlatHome() {
   const suggestions = savings(spaces, project, { catalog });
   const top3 = suggestions.slice(0, 3).reduce((sum, x) => sum + x.save, 0);
   const meta = [project.floor, `${formatDecimal(area)} م²`, project.status === "brick" ? "طوب أحمر" : "محارة جاهزة"].filter(Boolean);
+  const stale = stalePrices(spaces, project, todayIso(), catalog);
   const costOf = new Map(ranked.map((r) => [r.sp.id, r.value]));
 
   return (
@@ -118,6 +119,26 @@ export default function FlatHome() {
             <small>{project.reserve ? "ومعاك احتياطي 5٪ للمفاجآت" : "فكّر تسيب احتياطي للمفاجآت"}</small>
           </span>
         </div>
+      )}
+
+      {stale.length > 0 && (
+        <Link href="/flat/estimate#prices" className={s.alert}>
+          <span className={s.alertIcon}>
+            <Icon name="clock" />
+          </span>
+          <span className={s.alertText}>
+            <b>
+              {stale.length === 1 ? (
+                "سعر في تقديرك عدّى مدة صلاحيته"
+              ) : (
+                <>
+                  <span className="n">{stale.length}</span> من أسعار تقديرك عدّت مدة صلاحيتها
+                </>
+              )}
+            </b>
+            <small>التقدير ممكن يزيد أو يقل لحد ما الأسعار تتحدث. اعرف أنهي بنود</small>
+          </span>
+        </Link>
       )}
 
       <div className={s.secHead}>

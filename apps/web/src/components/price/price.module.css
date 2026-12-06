@@ -1,0 +1,7 @@
+.stale {
+  color: var(--yellow-mark);
+  font-weight: 600;
+}
+.soon {
+  color: var(--yellow-mark);
+}

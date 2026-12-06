@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { spaceLines, totals } from "@saqf/engine";
+import { spaceLines, stalePrices, TIER_NAME, todayIso, totals } from "@saqf/engine";
+import { PriceDate } from "@/components/price/PriceDate";
 import { Button, Card, useToast } from "@/components/ui";
 import ui from "@/components/ui/ui.module.css";
 import {
@@ -22,6 +23,8 @@ export default function EstimatePage() {
   if (!flat) return null;
   const { project, spaces, quotes } = flat;
   const t = totals(spaces, project, quotes, catalog);
+  const today = todayIso();
+  const stale = stalePrices(spaces, project, today, catalog);
 
   const print = () => {
     try {
@@ -42,6 +45,37 @@ export default function EstimatePage() {
           {formatFullDateAr(new Date())}
         </p>
       </div>
+
+      {stale.length > 0 && (
+        <Card id="prices" className={s.stale} aria-label="أسعار محتاجة تتأكد">
+          <h2>أسعار محتاجة تتأكد</h2>
+          <p className={s.muted}>
+            الأسعار دي عدّت مدة صلاحيتها، فممكن تكون زادت أو قلّت في السوق. قبل
+            ما تشتري، اسأل المورد على السعر النهارده.
+          </p>
+          <ul>
+            {stale.map((x) => (
+              <li key={`${x.key}:${x.tier}`}>
+                <span>
+                  <b>{x.item}</b> · {x.opt.name} ({TIER_NAME[x.tier]})
+                  <br />
+                  <small className={s.muted}>
+                    {suppliers[x.opt.sup]?.name ?? x.opt.sup} · سعر{" "}
+                    {formatDateAr(x.opt.date)} (من{" "}
+                    <span className="n">{x.age}</span> يوم) ·{" "}
+                    {x.spaces.join("، ")}
+                  </small>
+                </span>
+                <span>
+                  <span className="n">{formatInt(x.material)}</span>
+                  <br />
+                  <small className={s.muted}>خامات</small>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
 
       {spaces.length === 0 ? (
         <Card>
@@ -117,7 +151,7 @@ export default function EstimatePage() {
                         {suppliers[l.opt.sup]?.name ?? l.opt.sup}
                         <br />
                         <span className={s.muted}>
-                          {formatDateAr(l.opt.date)}
+                          <PriceDate opt={l.opt} today={today} short />
                         </span>
                       </td>
                     </tr>

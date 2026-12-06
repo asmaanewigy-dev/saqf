@@ -1,5 +1,6 @@
 import { and, asc, desc, eq, lte } from "drizzle-orm";
 import {
+  DEFAULT_VALID_DAYS,
   DEMO_CATALOG,
   DEMO_SUPPLIERS,
   TIERS,
@@ -34,6 +35,7 @@ export async function loadCatalog(
       productId: prices.productId,
       price: prices.price,
       validFrom: prices.validFrom,
+      validDays: prices.validDays,
     })
     .from(prices)
     .where(lte(prices.validFrom, on))
@@ -61,6 +63,7 @@ export async function loadCatalog(
         sup: codeOf.get(product.supplierId)!,
         price: price.price,
         date: price.validFrom,
+        validDays: price.validDays,
         ...(product.swatchColor && product.swatchSize
           ? { swatch: { color: product.swatchColor, size: product.swatchSize } }
           : {}),
@@ -154,7 +157,12 @@ export async function seedCatalog(
           .where(and(eq(products.itemKey, key), eq(products.tier, o.tier)));
         await tx
           .insert(prices)
-          .values({ productId: product!.id, price: o.price, validFrom: o.date })
+          .values({
+            productId: product!.id,
+            price: o.price,
+            validFrom: o.date,
+            validDays: o.validDays ?? DEFAULT_VALID_DAYS,
+          })
           .onConflictDoNothing({
             target: [prices.productId, prices.validFrom],
           });

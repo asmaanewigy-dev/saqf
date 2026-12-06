@@ -293,3 +293,17 @@
   background: var(--yellow-soft);
   outline: 1px solid var(--yellow-mark);
 }
+.confirm {
+  border: 1.5px dashed var(--yellow-mark);
+  background: var(--yellow-soft);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 13.5px;
+  cursor: pointer;
+  text-align: start;
+}
+.confirm:disabled {
+  opacity: 0.6;
+}

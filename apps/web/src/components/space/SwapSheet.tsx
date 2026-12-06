@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { itemsFor, priceItem, totals, usableBudget, TIER_NAME, type ItemKey, type Space, type Tier } from "@saqf/engine";
+import { itemsFor, priceItem, totals, usableBudget, TIER_NAME, todayIso, type ItemKey, type Space, type Tier } from "@saqf/engine";
 import { Button, IconButton, Sheet, useToast } from "@/components/ui";
-import { formatDateAr, formatDecimal, formatInt } from "@/lib/format";
+import { formatDecimal, formatInt } from "@/lib/format";
+import { PriceDate } from "@/components/price/PriceDate";
 import { useCatalog } from "@/state/CatalogProvider";
 import { useFlat } from "@/state/FlatProvider";
 import { Swatch } from "./Swatch";
@@ -33,6 +34,7 @@ function SwapContent({ space, itemKey, onClose }: { space: Space; itemKey: ItemK
   if (!flat || !item || !current || !pick) return null;
   const { project, spaces, quotes } = flat;
   const cat = catalog[itemKey];
+  const today = todayIso();
 
   // إجمالي الشقة لو اخترنا المستوى ده (بالنقل وعروض الموردين)
   const houseWith = (tier: Tier) =>
@@ -114,7 +116,7 @@ function SwapContent({ space, itemKey, onClose }: { space: Space; itemKey: ItemK
                     )}
                   </span>
                   <span className={s.optSmall}>
-                    {TIER_NAME[o.tier]} · سعر {formatDateAr(o.date)}
+                    {TIER_NAME[o.tier]} · <PriceDate opt={o} today={today} />
                   </span>
                 </span>
               </button>

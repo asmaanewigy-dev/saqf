@@ -28,3 +28,13 @@
   .table { min-width: 0; }
   .table tr { break-inside: avoid; }
 }
+
+/* الأسعار القديمة (تاسك #25) */
+.stale { border: 1.5px solid var(--yellow); scroll-margin-top: 16px; }
+.stale h2 { font-size: 16px; margin: 0 0 4px; }
+.stale p { font-size: 13px; margin: 0 0 8px; }
+.stale ul { list-style: none; margin: 0; padding: 0; }
+.stale li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; font-size: 13.5px; }
+.stale li > span:last-child { text-align: end; flex: none; }
+.stale li + li { border-top: 1px solid var(--line); }
+.stale li small { font-size: 12px; }

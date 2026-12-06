@@ -26,11 +26,3 @@ export function changed<T extends Record<string, unknown>>(before: T, after: T):
   for (const k of Object.keys(after) as (keyof T)[]) if (after[k] !== before[k]) out[k] = after[k];
   return out;
 }
-
-/** عدد الأيام من تاريخ لحد النهارده */
-export function daysSince(iso: string, now = new Date()): number {
-  const [y, m, d] = iso.split("-").map(Number);
-  const start = Date.UTC(y!, m! - 1, d!);
-  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-  return Math.floor((today - start) / 86_400_000);
-}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { changed, daysSince, numText, percentToWaste, readNumber, wasteToPercent } from "./adminForm";
+import { changed, numText, percentToWaste, readNumber, wasteToPercent } from "./adminForm";
 
 describe("admin form helpers", () => {
   it("reads Arabic and Latin numbers", () => {
@@ -20,10 +20,6 @@ describe("admin form helpers", () => {
   it("keeps only changed fields", () => {
     expect(changed({ a: 1, b: "x", c: null }, { a: 1, b: "y", c: null })).toEqual({ b: "y" });
     expect(changed({ a: 1 }, { a: 1 })).toEqual({});
-  });
-  it("counts days since a date", () => {
-    expect(daysSince("2026-12-01", new Date(2026, 11, 6, 15))).toBe(5);
-    expect(daysSince("2026-12-06", new Date(2026, 11, 6))).toBe(0);
   });
   it("formats empty numbers", () => {
     expect(numText(null)).toBe("");

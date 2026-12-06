@@ -3,15 +3,16 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
-import { geometry, spaceLines, TIER_NAME, type ItemKey } from "@saqf/engine";
+import { geometry, spaceLines, TIER_NAME, todayIso, type ItemKey } from "@saqf/engine";
 import { Plan } from "@/components/plan/Plan";
 import { Swatch } from "@/components/space/Swatch";
 import { SwapSheet } from "@/components/space/SwapSheet";
 import s from "@/components/space/room.module.css";
 import { Button, Icon, Sheet, useToast } from "@/components/ui";
 import ui from "@/components/ui/ui.module.css";
-import { formatDateAr, formatDecimal, formatInt } from "@/lib/format";
+import { formatDecimal, formatInt } from "@/lib/format";
 import { SPACE_TYPES } from "@/lib/spaceTypes";
+import { PriceDate } from "@/components/price/PriceDate";
 import { useCatalog } from "@/state/CatalogProvider";
 import { useFlat } from "@/state/FlatProvider";
 
@@ -38,6 +39,7 @@ export default function RoomPage() {
   const { project } = flat;
   const g = geometry(space, project.height);
   const lines = spaceLines(space, project, catalog);
+  const today = todayIso();
   const total = lines.reduce((sum, l) => sum + l.total, 0);
   const wallTile = lines.find((l) => l.key === "wallTile");
 
@@ -113,8 +115,7 @@ export default function RoomPage() {
                 {l.opt.name}
                 <span className={s.tier}>{TIER_NAME[l.opt.tier]}</span>
                 <small>
-                  {suppliers[l.opt.sup]?.name ?? l.opt.sup} · <span className="n">{formatInt(l.opt.price)}</span> ج.م/{l.cat.unit} · سعر{" "}
-                  {formatDateAr(l.opt.date)}
+                  {suppliers[l.opt.sup]?.name ?? l.opt.sup} · <span className="n">{formatInt(l.opt.price)}</span> ج.م/{l.cat.unit} · <PriceDate opt={l.opt} today={today} />
                 </small>
               </span>
               <Button variant="blue" size="sm" onClick={() => setSwapKey(l.key)} aria-label={`غيّر ${l.cat.name}`}>
