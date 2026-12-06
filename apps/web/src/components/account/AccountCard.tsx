@@ -41,6 +41,11 @@ export function AccountCard() {
             <Link href="/flat/projects" className={s.more}>
               كل شققي ←
             </Link>
+            {account.user.admin && (
+              <Link href="/admin" className={s.more}>
+                لوحة الإدارة ←
+              </Link>
+            )}
           </div>
           <Button
             variant="outline"

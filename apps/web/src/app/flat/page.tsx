@@ -6,6 +6,7 @@ import { Plan } from "@/components/plan/Plan";
 import { Icon } from "@/components/ui";
 import ui from "@/components/ui/ui.module.css";
 import { formatDecimal, formatInt } from "@/lib/format";
+import { useCatalog } from "@/state/CatalogProvider";
 import { useFlat } from "@/state/FlatProvider";
 import { Gauge } from "./Gauge";
 import s from "./home.module.css";
@@ -17,16 +18,17 @@ const rampColor = (i: number) => RAMP[Math.min(i, RAMP.length - 1)]!;
 /** شاشة الشقة الرئيسية (تاسك #11) */
 export default function FlatHome() {
   const { flat, account } = useFlat();
+  const { catalog } = useCatalog();
   if (!flat) return null;
   const { project, spaces, quotes } = flat;
 
-  const t = totals(spaces, project, quotes);
+  const t = totals(spaces, project, quotes, catalog);
   const cap = usableBudget(project);
   const diff = t.total - cap;
   const area = spaces.reduce((sum, sp) => sum + sp.L * sp.W, 0);
-  const ranked = spaces.map((sp) => ({ sp, value: spaceTotal(sp, project) })).sort((a, b) => b.value - a.value);
+  const ranked = spaces.map((sp) => ({ sp, value: spaceTotal(sp, project, catalog) })).sort((a, b) => b.value - a.value);
   const parts = [...ranked.map((r, i) => ({ value: r.value, color: rampColor(i) })), { value: t.transport + t.quoteAdj, color: "#FFFFFF" }];
-  const suggestions = savings(spaces, project);
+  const suggestions = savings(spaces, project, { catalog });
   const top3 = suggestions.slice(0, 3).reduce((sum, x) => sum + x.save, 0);
   const meta = [project.floor, `${formatDecimal(area)} م²`, project.status === "brick" ? "طوب أحمر" : "محارة جاهزة"].filter(Boolean);
   const costOf = new Map(ranked.map((r) => [r.sp.id, r.value]));

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
-import { DEMO_SUPPLIERS, geometry, spaceLines, TIER_NAME, type ItemKey } from "@saqf/engine";
+import { geometry, spaceLines, TIER_NAME, type ItemKey } from "@saqf/engine";
 import { Plan } from "@/components/plan/Plan";
 import { Swatch } from "@/components/space/Swatch";
 import { SwapSheet } from "@/components/space/SwapSheet";
@@ -12,6 +12,7 @@ import { Button, Icon, Sheet, useToast } from "@/components/ui";
 import ui from "@/components/ui/ui.module.css";
 import { formatDateAr, formatDecimal, formatInt } from "@/lib/format";
 import { SPACE_TYPES } from "@/lib/spaceTypes";
+import { useCatalog } from "@/state/CatalogProvider";
 import { useFlat } from "@/state/FlatProvider";
 
 /** شاشة الحيز: المسقط والبنود بالكميات والخامات (تاسك #14) */
@@ -20,6 +21,7 @@ export default function RoomPage() {
   const router = useRouter();
   const toast = useToast();
   const { flat, update } = useFlat();
+  const { catalog, suppliers } = useCatalog();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [swapKey, setSwapKey] = useState<ItemKey | null>(null);
   const space = flat?.spaces.find((sp) => sp.id === id);
@@ -35,7 +37,7 @@ export default function RoomPage() {
 
   const { project } = flat;
   const g = geometry(space, project.height);
-  const lines = spaceLines(space, project);
+  const lines = spaceLines(space, project, catalog);
   const total = lines.reduce((sum, l) => sum + l.total, 0);
   const wallTile = lines.find((l) => l.key === "wallTile");
 
@@ -111,7 +113,7 @@ export default function RoomPage() {
                 {l.opt.name}
                 <span className={s.tier}>{TIER_NAME[l.opt.tier]}</span>
                 <small>
-                  {DEMO_SUPPLIERS[l.opt.sup]?.name ?? l.opt.sup} · <span className="n">{formatInt(l.opt.price)}</span> ج.م/{l.cat.unit} · سعر{" "}
+                  {suppliers[l.opt.sup]?.name ?? l.opt.sup} · <span className="n">{formatInt(l.opt.price)}</span> ج.م/{l.cat.unit} · سعر{" "}
                   {formatDateAr(l.opt.date)}
                 </small>
               </span>

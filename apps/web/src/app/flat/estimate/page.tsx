@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { DEMO_SUPPLIERS, spaceLines, totals } from "@saqf/engine";
+import { spaceLines, totals } from "@saqf/engine";
 import { Button, Card, useToast } from "@/components/ui";
 import ui from "@/components/ui/ui.module.css";
 import {
@@ -10,16 +10,18 @@ import {
   formatFullDateAr,
   formatInt,
 } from "@/lib/format";
+import { useCatalog } from "@/state/CatalogProvider";
 import { useFlat } from "@/state/FlatProvider";
 import s from "./estimate.module.css";
 
 /** شاشة المقايسة الكاملة والطباعة (تاسك #17) */
 export default function EstimatePage() {
   const { flat } = useFlat();
+  const { catalog, suppliers } = useCatalog();
   const toast = useToast();
   if (!flat) return null;
   const { project, spaces, quotes } = flat;
-  const t = totals(spaces, project, quotes);
+  const t = totals(spaces, project, quotes, catalog);
 
   const print = () => {
     try {
@@ -76,7 +78,7 @@ export default function EstimatePage() {
               </tr>
             </thead>
             {spaces.map((sp) => {
-              const lines = spaceLines(sp, project);
+              const lines = spaceLines(sp, project, catalog);
               const sum = lines.reduce((acc, l) => acc + l.total, 0);
               return (
                 <tbody key={sp.id}>
@@ -112,7 +114,7 @@ export default function EstimatePage() {
                         <span className="n">{formatInt(l.total)}</span>
                       </td>
                       <td>
-                        {DEMO_SUPPLIERS[l.opt.sup]?.name ?? l.opt.sup}
+                        {suppliers[l.opt.sup]?.name ?? l.opt.sup}
                         <br />
                         <span className={s.muted}>
                           {formatDateAr(l.opt.date)}

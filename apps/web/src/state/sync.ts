@@ -16,7 +16,7 @@ export type SyncStatus = "local" | "syncing" | "saved" | "error";
 export interface Account {
   /** السيرفر متوصل بقاعدة بيانات */
   available: boolean;
-  user: { id: string; label: string } | null;
+  user: { id: string; label: string; admin?: boolean } | null;
 }
 
 export interface ServerProject {

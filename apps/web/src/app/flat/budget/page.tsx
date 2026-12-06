@@ -1,24 +1,26 @@
 "use client";
 
-import { applySaving, DEMO_CATALOG, savings, totals, usableBudget, type Saving } from "@saqf/engine";
+import { applySaving, savings, totals, usableBudget, type Saving } from "@saqf/engine";
 import { Button, Card, Chip, Chips, IconButton, Switch, useToast } from "@/components/ui";
 import { BUDGET_QUICK, canStepBudget, quickLabel, stepBudget } from "@/lib/budget";
 import { formatInt } from "@/lib/format";
+import { useCatalog } from "@/state/CatalogProvider";
 import { useFlat } from "@/state/FlatProvider";
 import s from "./budget.module.css";
 
 /** شاشة سقف الميزانية والتوفير (تاسك #16) */
 export default function BudgetPage() {
   const { flat, update } = useFlat();
+  const { catalog } = useCatalog();
   const toast = useToast();
   if (!flat) return null;
   const { project, spaces, quotes } = flat;
 
-  const t = totals(spaces, project, quotes);
+  const t = totals(spaces, project, quotes, catalog);
   const cap = usableBudget(project);
   const gap = t.total - cap;
   const max = Math.max(t.total, project.budget) * 1.25;
-  const list = savings(spaces, project);
+  const list = savings(spaces, project, { catalog });
   const hasFree = spaces.some((sp) => !sp.keep);
 
   const setBudget = (budget: number) => update((f) => ({ ...f, project: { ...f.project, budget } }));
@@ -113,7 +115,7 @@ export default function BudgetPage() {
             list.map((sv) => (
               <div key={`${sv.spaceId}-${sv.key}`} className={s.sv}>
                 <span className={s.svText}>
-                  {sv.spaceName}: {DEMO_CATALOG[sv.key].name}
+                  {sv.spaceName}: {catalog[sv.key].name}
                   <small>
                     {sv.from} ← {sv.toName}
                   </small>
@@ -122,7 +124,7 @@ export default function BudgetPage() {
                   <b className={s.good}>
                     <span className="n">−{formatInt(sv.save)}</span>
                   </b>
-                  <Button variant="outline" size="sm" onClick={() => apply(sv)} aria-label={`طبّق: ${sv.spaceName} ${DEMO_CATALOG[sv.key].name}`}>
+                  <Button variant="outline" size="sm" onClick={() => apply(sv)} aria-label={`طبّق: ${sv.spaceName} ${catalog[sv.key].name}`}>
                     طبّق
                   </Button>
                 </span>

@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { DEMO_CATALOG, DEMO_SUPPLIERS, itemsFor, priceItem, totals, usableBudget, TIER_NAME, type ItemKey, type Space, type Tier } from "@saqf/engine";
+import { itemsFor, priceItem, totals, usableBudget, TIER_NAME, type ItemKey, type Space, type Tier } from "@saqf/engine";
 import { Button, IconButton, Sheet, useToast } from "@/components/ui";
 import { formatDateAr, formatDecimal, formatInt } from "@/lib/format";
+import { useCatalog } from "@/state/CatalogProvider";
 import { useFlat } from "@/state/FlatProvider";
 import { Swatch } from "./Swatch";
 import s from "./swap.module.css";
@@ -13,8 +14,9 @@ import s from "./swap.module.css";
  * كل اختيار بيورّي إجمالي الشقة الجديد مقابل السقف، والتغيير بيتحفظ بس لما المستخدم يعتمد.
  */
 export function SwapSheet({ space, itemKey, onClose }: { space: Space; itemKey: ItemKey | null; onClose: () => void }) {
+  const { catalog } = useCatalog();
   return (
-    <Sheet open={itemKey !== null} onClose={onClose} label={itemKey ? DEMO_CATALOG[itemKey].name : ""}>
+    <Sheet open={itemKey !== null} onClose={onClose} label={itemKey ? catalog[itemKey].name : ""}>
       {itemKey && <SwapContent key={itemKey} space={space} itemKey={itemKey} onClose={onClose} />}
     </Sheet>
   );
@@ -23,13 +25,14 @@ export function SwapSheet({ space, itemKey, onClose }: { space: Space; itemKey: 
 function SwapContent({ space, itemKey, onClose }: { space: Space; itemKey: ItemKey; onClose: () => void }) {
   const { flat, update } = useFlat();
   const toast = useToast();
+  const { catalog, suppliers } = useCatalog();
   const item = flat ? itemsFor(space, flat.project).find((i) => i.key === itemKey) : undefined;
-  const current = flat && item ? priceItem(space, item, flat.project.level) : undefined;
+  const current = flat && item ? priceItem(space, item, flat.project.level, { catalog }) : undefined;
   const [pick, setPick] = useState<Tier | undefined>(current?.opt.tier);
 
   if (!flat || !item || !current || !pick) return null;
   const { project, spaces, quotes } = flat;
-  const cat = DEMO_CATALOG[itemKey];
+  const cat = catalog[itemKey];
 
   // إجمالي الشقة لو اخترنا المستوى ده (بالنقل وعروض الموردين)
   const houseWith = (tier: Tier) =>
@@ -37,6 +40,7 @@ function SwapContent({ space, itemKey, onClose }: { space: Space; itemKey: ItemK
       spaces.map((sp) => (sp.id === space.id ? { ...sp, sel: { ...sp.sel, [itemKey]: tier } } : sp)),
       project,
       quotes,
+      catalog,
     ).total;
   const house = houseWith(pick);
   const cap = usableBudget(project);
@@ -83,7 +87,7 @@ function SwapContent({ space, itemKey, onClose }: { space: Space; itemKey: ItemK
       <div className={s.body}>
         <div role="group" aria-label="الاختيارات">
           {cat.options.map((o) => {
-            const priced = priceItem(space, item, project.level, { tier: o.tier });
+            const priced = priceItem(space, item, project.level, { tier: o.tier, catalog });
             const delta = priced.total - current.total;
             const isCurrent = o.tier === current.opt.tier;
             return (
@@ -96,7 +100,7 @@ function SwapContent({ space, itemKey, onClose }: { space: Space; itemKey: ItemK
                   </span>
                   <span className={s.optRow}>
                     <span className={s.optMeta}>
-                      <span className="n">{formatInt(o.price)}</span> ج.م/{cat.unit} · {DEMO_SUPPLIERS[o.sup]?.name ?? o.sup}
+                      <span className="n">{formatInt(o.price)}</span> ج.م/{cat.unit} · {suppliers[o.sup]?.name ?? o.sup}
                     </span>
                     {isCurrent ? (
                       <span className={s.same}>الحالي</span>

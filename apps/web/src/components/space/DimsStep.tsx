@@ -5,6 +5,7 @@ import { Plan } from "@/components/plan/Plan";
 import { Button, IconButton, Stepper, Steps } from "@/components/ui";
 import { formatDecimal, formatInt } from "@/lib/format";
 import { canStep, stepField, type NumericField, type SpaceForm } from "@/lib/spaceForm";
+import { useCatalog } from "@/state/CatalogProvider";
 import { useFlat } from "@/state/FlatProvider";
 import s from "./space.module.css";
 
@@ -33,14 +34,15 @@ export function DimsStep({
   editing?: Space;
 }) {
   const { flat } = useFlat();
+  const { catalog } = useCatalog();
   if (!flat) return null;
   const { project, spaces, quotes } = flat;
 
   const preview: Space = { id: editing?.id ?? "preview", sel: editing?.sel ?? {}, keep: editing?.keep ?? false, ...form };
   const g = geometry(preview, project.height);
-  const cost = spaceTotal(preview, project);
+  const cost = spaceTotal(preview, project, catalog);
   const others = spaces.filter((sp) => sp.id !== editing?.id);
-  const house = totals([...others, preview], project, quotes).total;
+  const house = totals([...others, preview], project, quotes, catalog).total;
   const cap = usableBudget(project);
 
   return (
