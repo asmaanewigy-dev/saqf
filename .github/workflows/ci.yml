@@ -9,6 +9,23 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    services:
+      # قاعدة بيانات مؤقتة لاختبارات packages/db
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: saqf
+          POSTGRES_PASSWORD: saqf
+          POSTGRES_DB: saqf_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U saqf"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgres://saqf:saqf@localhost:5432/saqf_test
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -18,5 +35,8 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
+      - name: الـ migrations متطابقة مع schema.ts
+        run: npx drizzle-kit generate && git diff --exit-code -- drizzle && test -z "$(git status --porcelain -- drizzle)"
+        working-directory: packages/db
       - run: npm test
       - run: npm run build

@@ -21,6 +21,7 @@
 ```
 apps/web          الموقع (Next.js + TypeScript)
 packages/engine   محرك حساب المقايسة (TypeScript + Vitest)، بيتشارك بين الويب والموبايل
+packages/db       قاعدة البيانات (PostgreSQL + Drizzle): الجداول والـ migrations والبيانات التجريبية
 docs/prototype    الـ prototype الأصلي كمرجع
 ```
 
@@ -38,7 +39,40 @@ npm run dev
 
 وافتحي http://localhost:3000
 
-أوامر تانية: `npm test` (اختبارات المحرك)، `npm run lint`، `npm run typecheck`، `npm run build`.
+أوامر تانية: `npm test` (كل الاختبارات)، `npm run lint`، `npm run typecheck`، `npm run build`.
+
+## قاعدة البيانات
+
+الموقع لسه بيحفظ على الجهاز، وقاعدة البيانات هتتوصل بيه في التاسكات الجاية.
+الجداول متعرّفة في `packages/db/src/schema.ts`:
+
+| الجدول | فيه إيه |
+|---|---|
+| `suppliers` | الموردين |
+| `catalog_items` | البنود (محارة، أرضيات...) بوحدتها ومصنعيتها وهالكها |
+| `products` | منتج لكل بند في كل مستوى تشطيب، من مورد |
+| `prices` | أسعار المنتجات بتاريخها ومدة صلاحيتها (السعر القديم مش بيتمسح) |
+| `users` | المستخدمين |
+| `projects` | الشقق |
+| `spaces` | الأحياز جوه كل شقة |
+| `space_selections` | المنتجات اللي المستخدم غيّرها في كل حيز |
+
+عشان تشغّليها محتاجة PostgreSQL 16، وبعدين:
+
+```bash
+export DATABASE_URL=postgres://user:pass@localhost:5432/saqf
+```
+
+```bash
+npm run db:migrate -w @saqf/db
+```
+
+```bash
+npm run db:seed -w @saqf/db
+```
+
+لو غيّرتي في `schema.ts`، ولّدي migration جديدة بـ `npm run db:generate -w @saqf/db`.
+اختبارات قاعدة البيانات بتشتغل لو `TEST_DATABASE_URL` موجود (وبتمسح القاعدة دي، فاستخدمي قاعدة للاختبار بس).
 
 ## خطة الشغل
 
