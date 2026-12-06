@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { isAdmin, maskIdentifier, supplierForUser } from "@saqf/db";
 import { admins } from "@/server/admin";
+import { isEngineer } from "@/server/engineer";
 import { getDb } from "@/server/db";
 import { currentUser } from "@/server/session";
 
@@ -17,6 +18,7 @@ export async function GET() {
       id: user.id,
       admin: isAdmin(user, admins()),
       supplier: !!(await supplierForUser(db, user)),
+      engineer: isEngineer(user),
       label: user.email
         ? maskIdentifier({ kind: "email", value: user.email })
         : maskIdentifier({ kind: "phone", value: user.phone! }),

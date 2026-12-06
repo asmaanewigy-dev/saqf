@@ -13,10 +13,22 @@ import type { Flat } from "./flat";
 
 export type SyncStatus = "local" | "syncing" | "saved" | "error";
 
+/** مراجعة المهندس زي ما صاحب الشقة بيشوفها (تاسك #34) */
+export interface OwnerReview {
+  status: "requested" | "in_review" | "done";
+  message: string | null;
+  requestedAt: string;
+  verdict: "ok" | "changes" | null;
+  summary: string | null;
+  notes: Record<string, string>;
+  doneAt: string | null;
+  stale: boolean;
+}
+
 export interface Account {
   /** السيرفر متوصل بقاعدة بيانات */
   available: boolean;
-  user: { id: string; label: string; admin?: boolean; supplier?: boolean } | null;
+  user: { id: string; label: string; admin?: boolean; supplier?: boolean; engineer?: boolean } | null;
 }
 
 export interface ServerProject {
@@ -122,6 +134,10 @@ export const api = {
   share: (id: string) => call<{ token: string | null }>("GET", `/api/projects/${id}/share`),
   startShare: (id: string) => call<{ token: string }>("POST", `/api/projects/${id}/share`),
   stopShare: (id: string) => call<{ token: null }>("DELETE", `/api/projects/${id}/share`),
+  review: (id: string) => call<{ review: OwnerReview | null; error?: string }>("GET", `/api/projects/${id}/review`),
+  requestReview: (id: string, message: string) =>
+    call<{ review: OwnerReview; error?: string }>("POST", `/api/projects/${id}/review`, { message }),
+  cancelReview: (id: string) => call<{ review: null; error?: string }>("DELETE", `/api/projects/${id}/review`),
   replace: (id: string, f: Flat) =>
     call<ServerProject>("PUT", `/api/projects/${id}`, payload(f)),
 };

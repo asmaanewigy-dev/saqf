@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
+import { SpaceReviewNote } from "@/components/review/ReviewSection";
 import { SPECIAL_STATS, spaceStats } from "@/lib/spaceStats";
 import {
   geometry,
@@ -123,6 +124,7 @@ export default function RoomPage() {
       </div>
 
       <div className={s.body}>
+        <SpaceReviewNote spaceId={space.id} />
         <div className={s.secHead}>
           <h2>البنود والخامات</h2>
           <b className={`${s.secTotal} n`}>{formatInt(total)} ج.م</b>

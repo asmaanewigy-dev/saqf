@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { EXTRAS, stalePrices, supplierRequests, TIER_NAME, todayIso } from "@saqf/engine";
 import { EstimateNotes, EstimateSheet } from "@/components/estimate/EstimateSheet";
+import { ReviewSection } from "@/components/review/ReviewSection";
 import { PdfButton } from "@/components/estimate/PdfButton";
 import { ShareButton } from "@/components/estimate/ShareButton";
 import { QuotesSection } from "@/components/quote/QuotesSection";
@@ -85,6 +86,8 @@ export default function EstimatePage() {
           <QuotesSection bySup={supplierRequests(spaces, project, catalog)} suppliers={suppliers} />
         </div>
       )}
+
+      <ReviewSection />
 
       <EstimateNotes extras={project.extras} />
       {(project.extras?.length ?? 0) < EXTRAS.length && (

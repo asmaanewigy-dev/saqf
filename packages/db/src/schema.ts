@@ -53,6 +53,8 @@ export const buildingStatusEnum = pgEnum("building_status", [
 export const unitEnum = pgEnum("unit", ["م²", "م ط", "نقطة", "عدد", "طقم"]);
 /** حالة طلب عرض السعر: مستني رد المورد، أو المورد رد بعرض مؤكد (تاسك #28) */
 export const quoteStatusEnum = pgEnum("quote_status", ["wait", "ok"]);
+export const reviewStatusEnum = pgEnum("review_status", ["requested", "in_review", "done"]);
+export const reviewVerdictEnum = pgEnum("review_verdict", ["ok", "changes"]);
 /** مين سجّل السعر: البيانات الأولى، أو المدير، أو المورد نفسه */
 export const priceSourceEnum = pgEnum("price_source", [
   "seed",
@@ -357,5 +359,42 @@ export const quoteRequests = pgTable(
       t.supplierId,
     ),
     index("quote_requests_supplier_idx").on(t.supplierId, t.sentAt),
+  ],
+);
+
+/**
+ * مراجعة المقايسة من مهندس (تاسك #34). مراجعة واحدة لكل شقة: لو اتطلبت تاني بتبدأ من الأول.
+ * requested: مستنية مهندس، in_review: مهندس أخدها، done: المهندس كتب ملاحظاته.
+ */
+export const reviews = pgTable(
+  "reviews",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    projectId: uuid("project_id")
+      .notNull()
+      .unique()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    status: reviewStatusEnum("status").notNull().default("requested"),
+    /** رسالة صاحب الشقة للمهندس (اختيارية) */
+    message: text("message"),
+    requestedAt: timestamp("requested_at", { withTimezone: true }).notNull().defaultNow(),
+    engineerId: uuid("engineer_id").references(() => users.id, { onDelete: "set null" }),
+    claimedAt: timestamp("claimed_at", { withTimezone: true }),
+    verdict: reviewVerdictEnum("verdict"),
+    /** رأي المهندس العام */
+    summary: text("summary"),
+    /** ملاحظة على كل حيز: { كود الحيز: الملاحظة } */
+    notes: jsonb("notes").$type<Record<string, string>>().notNull().default({}),
+    doneAt: timestamp("done_at", { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("reviews_status_idx").on(t.status, t.requestedAt),
+    check(
+      "reviews_status_check",
+      sql`(${t.status} = 'requested' and ${t.engineerId} is null and ${t.doneAt} is null)
+        or (${t.status} = 'in_review' and ${t.claimedAt} is not null and ${t.doneAt} is null)
+        or (${t.status} = 'done' and ${t.verdict} is not null and ${t.summary} is not null and ${t.doneAt} is not null)`,
+    ),
   ],
 );

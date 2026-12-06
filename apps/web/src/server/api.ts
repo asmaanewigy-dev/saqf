@@ -1,5 +1,5 @@
 import "server-only";
-import { NothingToQuote, SpaceIdConflict, type Db, type StoredProject } from "@saqf/db";
+import { NothingToQuote, ReviewBusy, SpaceIdConflict, type Db, type StoredProject } from "@saqf/db";
 import { NextResponse } from "next/server";
 import { getDb } from "./db";
 import { fail, noDb, notFound, sameOrigin, unauthorized } from "./http";
@@ -26,6 +26,7 @@ export async function withUser(
   } catch (e) {
     if (e instanceof SpaceIdConflict) return fail(409, e.message);
     if (e instanceof NothingToQuote) return fail(400, e.message);
+    if (e instanceof ReviewBusy) return fail(409, e.message);
     throw e;
   }
 }

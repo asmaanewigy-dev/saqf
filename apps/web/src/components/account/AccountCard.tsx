@@ -46,6 +46,11 @@ export function AccountCard() {
                 صفحة المورد ←
               </Link>
             )}
+            {account.user.engineer && (
+              <Link href="/engineer" className={s.more}>
+                صفحة المهندس ←
+              </Link>
+            )}
             {account.user.admin && (
               <Link href="/admin" className={s.more}>
                 لوحة الإدارة ←

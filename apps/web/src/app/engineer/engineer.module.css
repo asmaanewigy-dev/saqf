@@ -1,0 +1,11 @@
+.item { display: flex; flex-direction: column; gap: 10px; }
+.message { margin: 0; font-size: 13.5px; background: var(--soft); border-radius: 10px; padding: 8px 10px; }
+.facts { display: flex; flex-direction: column; gap: 4px; }
+.facts small { color: var(--muted); font-size: 13px; }
+.form { display: flex; flex-direction: column; gap: 12px; }
+.form h2 { font-size: 18px; margin: 0; }
+.verdict { border: 0; padding: 0; margin: 0; display: flex; gap: 18px; flex-wrap: wrap; font-size: 14px; }
+.verdict legend { font-size: 13px; font-weight: 600; margin-bottom: 6px; padding: 0; }
+.verdict label { display: inline-flex; gap: 6px; align-items: center; }
+.textarea { resize: vertical; height: auto; min-height: 64px; line-height: 1.6; }
+.summary { min-height: 120px; }

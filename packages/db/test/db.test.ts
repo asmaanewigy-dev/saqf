@@ -47,6 +47,7 @@ describe.skipIf(!TEST_URL)("database", () => {
       "products",
       "projects",
       "quote_requests",
+      "reviews",
       "sessions",
       "space_selections",
       "spaces",
