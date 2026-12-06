@@ -1,0 +1,21 @@
+{
+  "name": "@saqf/shared",
+  "version": "0.1.0",
+  "private": true,
+  "description": "منطق الواجهة المشترك بين الموقع وتطبيق الموبايل: الشقة والأحياز والتنسيق",
+  "type": "module",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@saqf/engine": "0.1.0"
+  },
+  "devDependencies": {
+    "typescript": "^5",
+    "vitest": "^3.2.7"
+  }
+}

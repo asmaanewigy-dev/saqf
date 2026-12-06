@@ -1,0 +1,17 @@
+{
+  "expo": {
+    "name": "سقف",
+    "slug": "saqf",
+    "scheme": "saqf",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#e9ebef",
+    "ios": { "bundleIdentifier": "app.saqf", "supportsTablet": false },
+    "android": { "package": "app.saqf" },
+    "web": { "output": "single", "bundler": "metro", "lang": "ar", "dir": "rtl" },
+    "plugins": ["expo-router", "expo-font"],
+    "experiments": { "typedRoutes": false },
+    "extra": { "supportsRTL": true, "forcesRTL": true }
+  }
+}

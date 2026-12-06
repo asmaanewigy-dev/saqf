@@ -20,7 +20,9 @@
 
 ```
 apps/web          الموقع (Next.js + TypeScript)
+apps/mobile       تطبيق الموبايل Android و iOS (Expo + React Native)
 packages/engine   محرك حساب المقايسة (TypeScript + Vitest)، بيتشارك بين الويب والموبايل
+packages/shared   منطق الواجهة المشترك بين الموقع والتطبيق: الشقة والأحياز والتنسيق ونصوص المقايسة
 packages/db       قاعدة البيانات (PostgreSQL + Drizzle): الجداول والـ migrations والبيانات التجريبية
 docs/prototype    الـ prototype الأصلي كمرجع
 ```
@@ -40,6 +42,35 @@ npm run dev
 وافتحي http://localhost:3000
 
 أوامر تانية: `npm test` (كل الاختبارات)، `npm run lint`، `npm run typecheck`، `npm run build`.
+
+## تطبيق الموبايل
+
+التطبيق في `apps/mobile`، معمول بـ Expo (SDK 58)، وبيستخدم نفس محرك الحساب ونفس منطق الموقع،
+فالأرقام في التطبيق هي نفس أرقام الموقع بالظبط.
+
+في النسخة دي: البداية (شقة جديدة أو تجريبية: شقة، فيلا، محل)، الشقة، إضافة حيز وتعديل أبعاده،
+تغيير الخامات، الميزانية والبدائل الأرخص، المقايسة، والإعدادات.
+البيانات محفوظة على الموبايل بس (من غير حساب ولا مزامنة لسه).
+
+**تجربته على موبايلك بـ Expo Go:**
+
+1. نزّلي تطبيق **Expo Go** من Google Play أو App Store.
+2. على الكمبيوتر، في فولدر المشروع:
+
+```bash
+npm install
+```
+
+```bash
+cd apps/mobile && npx expo start --tunnel
+```
+
+3. هيظهر QR code. على Android افتحي Expo Go وامسحيه، وعلى iPhone امسحيه بالكاميرا.
+
+**الأسعار:** لو `EXPO_PUBLIC_API_URL` متحدد (عنوان الموقع، مثلاً `https://saqf.app`)، التطبيق بيجيب الأسعار من `/api/catalog`
+وبيحفظ آخر نسخة. من غيره بيشتغل بالأسعار التجريبية.
+
+**نسخة المتصفح** (للتجربة السريعة): `npx expo start --web` من `apps/mobile`.
 
 ## قاعدة البيانات
 

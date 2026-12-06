@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { demoFlat } from "@/state/flat";
+import { demoFlat } from "./flat";
 import { canStepHeight, changeLevel, HEIGHT, stepHeight } from "./settings";
 
 describe("settings", () => {

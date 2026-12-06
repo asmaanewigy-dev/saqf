@@ -8,7 +8,7 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     services:
       # قاعدة بيانات مؤقتة لاختبارات packages/db
       postgres:
@@ -40,3 +40,6 @@ jobs:
         working-directory: packages/db
       - run: npm test
       - run: npm run build
+      - name: تطبيق الموبايل بيتبني (نسخة المتصفح)
+        run: npx expo export --platform web --output-dir /tmp/saqf-mobile-web
+        working-directory: apps/mobile

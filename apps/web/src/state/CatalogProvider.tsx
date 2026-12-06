@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { DEMO_CATALOG, DEMO_SUPPLIERS, type Catalog, type Supplier } from "@saqf/engine";
+import { CATALOG_KEY, DEMO_CATALOG_DATA, isCatalogData, type CatalogData } from "@saqf/shared/catalog";
 
 /*
  * الكتالوج والأسعار (تاسك #24).
@@ -9,26 +9,13 @@ import { DEMO_CATALOG, DEMO_SUPPLIERS, type Catalog, type Supplier } from "@saqf
  * لو السيرفر مش متاح بنستخدم آخر نسخة محفوظة، ولو مفيش بنستخدم الأسعار التجريبية.
  */
 
-export interface CatalogData {
-  catalog: Catalog;
-  suppliers: Record<string, Supplier>;
-}
+export type { CatalogData };
 
-const DEMO: CatalogData = { catalog: DEMO_CATALOG, suppliers: DEMO_SUPPLIERS };
-const KEY = "saqf.catalog.v1";
+const DEMO = DEMO_CATALOG_DATA;
+const KEY = CATALOG_KEY;
+const valid = isCatalogData;
 
 const CatalogContext = createContext<CatalogData>(DEMO);
-
-/** شكل بسيط نتأكد بيه إن البيانات المحفوظة سليمة */
-function valid(v: unknown): v is CatalogData {
-  if (!v || typeof v !== "object") return false;
-  const d = v as Partial<CatalogData>;
-  return (
-    !!d.catalog &&
-    !!d.suppliers &&
-    Object.keys(DEMO_CATALOG).every((k) => Array.isArray(d.catalog![k as keyof Catalog]?.options))
-  );
-}
 
 function readCache(): CatalogData | null {
   try {
