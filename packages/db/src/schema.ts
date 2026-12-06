@@ -42,6 +42,12 @@ export const buildingStatusEnum = pgEnum("building_status", [
   "plastered",
 ]);
 export const unitEnum = pgEnum("unit", ["م²", "م ط", "نقطة", "عدد", "طقم"]);
+/** مين سجّل السعر: البيانات الأولى، أو المدير، أو المورد نفسه */
+export const priceSourceEnum = pgEnum("price_source", [
+  "seed",
+  "admin",
+  "supplier",
+]);
 
 const money = (name: string) =>
   numeric(name, { precision: 12, scale: 2, mode: "number" });
@@ -59,6 +65,11 @@ export const suppliers = pgTable("suppliers", {
   /** المنطقة في الإسكندرية */
   area: text("area").notNull(),
   phone: text("phone"),
+  /**
+   * حساب المورد: إيميل أو موبايل (بنفس شكل تسجيل الدخول).
+   * اللي يدخل بيه يقدر يحدّث أسعار المورد ده بس.
+   */
+  login: text("login").unique(),
   createdAt: createdAt(),
 });
 
@@ -109,6 +120,8 @@ export const products = pgTable(
     /** شكل البلاط في الواجهة */
     swatchColor: text("swatch_color"),
     swatchSize: text("swatch_size"),
+    /** المورد بيقول إنه متوفر دلوقتي */
+    available: boolean("available").notNull().default(true),
     createdAt: createdAt(),
   },
   // حاليًا المحرك بيتعامل مع منتج واحد لكل مستوى في البند
@@ -132,6 +145,7 @@ export const prices = pgTable(
     validFrom: date("valid_from", { mode: "string" }).notNull(),
     /** صالح لكام يوم من تاريخه */
     validDays: smallint("valid_days").notNull().default(30),
+    source: priceSourceEnum("source").notNull().default("admin"),
     createdAt: createdAt(),
   },
   (t) => [

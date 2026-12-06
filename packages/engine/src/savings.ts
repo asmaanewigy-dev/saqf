@@ -46,6 +46,8 @@ export function savings(
       const lower = TIERS[index - 1];
       if (!lower) continue;
       const cheaper = priceItem(space, item, project.level, { tier: lower, catalog });
+      // منقترحش منتج مش متوفر عند المورد
+      if (cheaper.opt.available === false) continue;
       out.push({
         spaceId: space.id,
         spaceName: space.name,

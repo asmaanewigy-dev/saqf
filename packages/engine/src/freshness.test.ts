@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DEMO_CATALOG, type Catalog } from "./catalog";
 import { demoProject, demoSpaces } from "./demo";
-import { DEFAULT_VALID_DAYS, priceAge, priceStatus, stalePrices, todayIso, validUntil } from "./freshness";
+import { DEFAULT_VALID_DAYS, isAvailable, priceAge, priceStatus, stalePrices, todayIso, unavailableChoices, validUntil } from "./freshness";
 
 describe("price freshness", () => {
   it("formats today in local time", () => {
@@ -47,5 +47,30 @@ describe("price freshness", () => {
     const fresh: Catalog = structuredClone(DEMO_CATALOG);
     for (const item of Object.values(fresh)) for (const o of item.options) o.date = "2026-12-05";
     expect(stalePrices(demoSpaces(), demoProject(), "2026-12-06", fresh)).toEqual([]);
+  });
+});
+
+describe("availability", () => {
+  it("lists chosen products that are out of stock, and savings skip them", async () => {
+    const { savings } = await import("./savings");
+    const cat: Catalog = structuredClone(DEMO_CATALOG);
+    const spaces = demoSpaces();
+    const project = demoProject();
+    expect(unavailableChoices(spaces, project, cat)).toEqual([]);
+
+    // المنتج المتوسط بتاع الدهان (مختار في المستوى الافتراضي) خلص عند المورد
+    cat.wallPaint.options.find((o) => o.tier === project.level)!.available = false;
+    const list = unavailableChoices(spaces, project, cat);
+    expect(list.map((x) => x.key)).toEqual(["wallPaint"]);
+    expect(list[0]!.spaces.length).toBeGreaterThan(1);
+    expect(list[0]!.spaceIds.length).toBe(list[0]!.spaces.length);
+
+    // الاقتصادي مش متوفر: مفيش اقتراح بيه
+    const eco: Catalog = structuredClone(DEMO_CATALOG);
+    eco.wallPaint.options.find((o) => o.tier === "eco")!.available = false;
+    const all = (c: Catalog) => savings(spaces, project, { catalog: c, limit: 100 });
+    expect(all(DEMO_CATALOG).some((x) => x.key === "wallPaint" && x.to === "eco")).toBe(true);
+    expect(all(eco).some((x) => x.key === "wallPaint" && x.to === "eco")).toBe(false);
+    expect(isAvailable({})).toBe(true);
   });
 });

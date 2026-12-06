@@ -64,6 +64,7 @@ export async function loadCatalog(
         price: price.price,
         date: price.validFrom,
         validDays: price.validDays,
+        ...(product.available ? {} : { available: false }),
         ...(product.swatchColor && product.swatchSize
           ? { swatch: { color: product.swatchColor, size: product.swatchSize } }
           : {}),
@@ -162,6 +163,7 @@ export async function seedCatalog(
             price: o.price,
             validFrom: o.date,
             validDays: o.validDays ?? DEFAULT_VALID_DAYS,
+            source: "seed",
           })
           .onConflictDoNothing({
             target: [prices.productId, prices.validFrom],

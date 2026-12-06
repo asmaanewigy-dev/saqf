@@ -1,5 +1,5 @@
 import "server-only";
-import { isAdmin, parseAdmins, UnknownSupplier, type Db } from "@saqf/db";
+import { isAdmin, LoginTaken, parseAdmins, UnknownSupplier, type Db } from "@saqf/db";
 import { getDb } from "./db";
 import { fail, noDb, sameOrigin, unauthorized } from "./http";
 import { currentUser } from "./session";
@@ -19,6 +19,7 @@ export async function withAdmin(req: Request, handler: (db: Db) => Promise<Respo
     return await handler(db);
   } catch (e) {
     if (e instanceof UnknownSupplier) return fail(400, e.message);
+    if (e instanceof LoginTaken) return fail(409, e.message);
     throw e;
   }
 }

@@ -22,3 +22,8 @@ export function PriceDate({ opt, today, short }: { opt: ProductOption; today: st
     </span>
   );
 }
+
+/** "مش متوفر دلوقتي" لو المورد قال إن المنتج خلص */
+export function Unavailable({ opt }: { opt: ProductOption }) {
+  return opt.available === false ? <span className={s.off}> · مش متوفر دلوقتي</span> : null;
+}

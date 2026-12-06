@@ -8,8 +8,13 @@ export function POST(req: Request) {
   return withAdmin(req, async (db) => {
     const input = parseSupplier(await readJson(req));
     if (!input.ok) return fail(400, input.error);
-    const row = await createSupplier(db, { name: input.value.name!, area: input.value.area!, phone: input.value.phone ?? null });
-    const out: AdminSupplier = { id: row.id, code: row.code, name: row.name, area: row.area, phone: row.phone, productCount: 0 };
+    const row = await createSupplier(db, {
+      name: input.value.name!,
+      area: input.value.area!,
+      phone: input.value.phone ?? null,
+      login: input.value.login ?? null,
+    });
+    const out: AdminSupplier = { id: row.id, code: row.code, name: row.name, area: row.area, phone: row.phone, login: row.login, productCount: 0 };
     return NextResponse.json(out, { status: 201 });
   });
 }

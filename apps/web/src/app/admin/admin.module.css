@@ -307,3 +307,26 @@
 .confirm:disabled {
   opacity: 0.6;
 }
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+.check input {
+  width: 18px;
+  height: 18px;
+}
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 14px;
+}
+.cardStale {
+  border-color: var(--yellow);
+}
+.off {
+  text-decoration: line-through;
+  opacity: 0.6;
+}

@@ -3,6 +3,7 @@ import { TIERS, type Tier, type Unit } from "@saqf/engine";
 import { today } from "./catalog";
 import type { Db } from "./client";
 import { catalogItems, prices, products, suppliers } from "./schema";
+import { parseIdentifier } from "./identifier";
 import { isUuid, type Result } from "./validate";
 
 /*
@@ -18,6 +19,8 @@ export interface AdminSupplier {
   name: string;
   area: string;
   phone: string | null;
+  /** حساب المورد اللي بيدخل بيه يحدّث أسعاره (إيميل أو موبايل) */
+  login: string | null;
   /** عدد المنتجات اللي جاية منه */
   productCount: number;
 }
@@ -31,6 +34,7 @@ export interface AdminProduct {
   price: number | null;
   priceDate: string | null;
   validDays: number | null;
+  available: boolean;
 }
 
 export interface AdminItem {
@@ -87,6 +91,7 @@ export async function adminCatalog(db: Db, on: string = today()) {
           price: price?.price ?? null,
           priceDate: price?.validFrom ?? null,
           validDays: price?.validDays ?? null,
+          available: p.available,
         };
       }),
   }));
@@ -96,6 +101,7 @@ export async function adminCatalog(db: Db, on: string = today()) {
     name: sp.name,
     area: sp.area,
     phone: sp.phone,
+    login: sp.login,
     productCount: productRows.filter((p) => p.supplierId === sp.id).length,
   }));
   return { suppliers: supplierList, items };
@@ -157,11 +163,20 @@ export type SupplierInput = {
   name: string;
   area: string;
   phone: string | null;
+  login: string | null;
 };
 const SUPPLIER_FIELDS = {
   name: (v: unknown) => text(v, "اسم المورد", 80)!,
   area: (v: unknown) => text(v, "المنطقة", 40)!,
   phone: (v: unknown) => text(v, "التليفون", 20, false),
+  login: (v: unknown) => {
+    const t = text(v, "حساب المورد", 120, false);
+    if (t === null) return null;
+    return (
+      parseIdentifier(t)?.value ??
+      bad("حساب المورد لازم يكون إيميل أو رقم موبايل مصري")
+    );
+  },
 };
 export const parseSupplier = (
   v: unknown,
@@ -206,27 +221,73 @@ export type ProductInput = {
   supplierId: string;
   price: number;
   validDays: number;
+  available: boolean;
+};
+/** اللي المورد نفسه يقدر يغيّره في منتجاته */
+export type SupplierProductInput = Pick<
+  ProductInput,
+  "price" | "validDays" | "available"
+>;
+const PRICE_FIELDS = {
+  price: (x: unknown) => num(x, "السعر", 0, 10_000_000, true),
+  validDays: (x: unknown) => {
+    const d = num(x, "مدة الصلاحية", 1, 365);
+    return Number.isInteger(d)
+      ? d
+      : bad("مدة الصلاحية لازم تكون عدد أيام صحيح");
+  },
+  available: (x: unknown) =>
+    typeof x === "boolean" ? x : bad("التوفر لازم يكون true أو false"),
 };
 export const parseProductPatch = (v: unknown): Result<Partial<ProductInput>> =>
   run(() =>
     pick<ProductInput>(obj(v), {
       name: (x) => text(x, "اسم المنتج", 80)!,
       supplierId: (x) => (isUuid(x) ? x.toLowerCase() : bad("المورد مش مظبوط")),
-      price: (x) => num(x, "السعر", 0, 10_000_000, true),
-      validDays: (x) => {
-        const d = num(x, "مدة الصلاحية", 1, 365);
-        return Number.isInteger(d)
-          ? d
-          : bad("مدة الصلاحية لازم تكون عدد أيام صحيح");
-      },
+      ...PRICE_FIELDS,
     }),
   );
+/** تعديل المورد لمنتج من منتجاته: السعر ومدة الصلاحية والتوفر بس */
+export const parseSupplierProductPatch = (
+  v: unknown,
+): Result<Partial<SupplierProductInput>> =>
+  run(() => {
+    const o = obj(v);
+    const extra = Object.keys(o).filter((k) => !(k in PRICE_FIELDS));
+    if (extra.length) bad("المورد يقدر يغيّر السعر ومدة الصلاحية والتوفر بس");
+    return pick<SupplierProductInput>(o, PRICE_FIELDS);
+  });
 
 // ---------- التعديلات ----------
 
+/** الحساب ده مربوط بمورد تاني */
+export class LoginTaken extends Error {
+  constructor() {
+    super("الحساب ده مربوط بمورد تاني");
+    this.name = "LoginTaken";
+  }
+}
+/** خطأ "القيمة موجودة قبل كده" من PostgreSQL (unique) */
+const isUniqueViolation = (e: unknown) => {
+  for (let x = e as { code?: string; cause?: unknown } | undefined; x; x = x.cause as typeof x)
+    if (x.code === "23505") return true;
+  return false;
+};
+const loginGuard = async <T>(fn: () => Promise<T>) => {
+  try {
+    return await fn();
+  } catch (e) {
+    if (isUniqueViolation(e)) throw new LoginTaken();
+    throw e;
+  }
+};
+
 /** مورد جديد. الكود بيتعمل لوحده (s6, s7, ...) */
-export async function createSupplier(db: Db, input: SupplierInput) {
-  return db.transaction(async (tx) => {
+export async function createSupplier(
+  db: Db,
+  input: Omit<SupplierInput, "login"> & { login?: string | null },
+) {
+  return loginGuard(() => db.transaction(async (tx) => {
     // قفل بسيط عشان موردين اتضافوا في نفس اللحظة مياخدوش نفس الكود
     await tx.execute(sql`lock table ${suppliers} in share row exclusive mode`);
     const codes = await tx.select({ code: suppliers.code }).from(suppliers);
@@ -240,10 +301,11 @@ export async function createSupplier(db: Db, input: SupplierInput) {
         name: input.name,
         area: input.area,
         phone: input.phone,
+        login: input.login ?? null,
       })
       .returning();
     return row!;
-  });
+  }));
 }
 
 export async function updateSupplier(
@@ -252,11 +314,9 @@ export async function updateSupplier(
   patch: Partial<SupplierInput>,
 ) {
   if (!isUuid(id)) return null;
-  const [row] = await db
-    .update(suppliers)
-    .set(patch)
-    .where(eq(suppliers.id, id))
-    .returning();
+  const [row] = await loginGuard(() =>
+    db.update(suppliers).set(patch).where(eq(suppliers.id, id)).returning(),
+  );
   return row ?? null;
 }
 
@@ -290,6 +350,7 @@ export async function updateProduct(
   id: string,
   patch: Partial<ProductInput>,
   on: string = today(),
+  source: "admin" | "supplier" = "admin",
 ) {
   if (!isUuid(id)) return null;
   return db.transaction(async (tx) => {
@@ -308,6 +369,7 @@ export async function updateProduct(
     const fields = {
       ...(patch.name && { name: patch.name }),
       ...(patch.supplierId && { supplierId: patch.supplierId }),
+      ...(patch.available !== undefined && { available: patch.available }),
     };
     if (Object.keys(fields).length)
       await tx.update(products).set(fields).where(eq(products.id, id));
@@ -324,10 +386,10 @@ export async function updateProduct(
       const validDays = patch.validDays ?? last?.validDays ?? 30;
       await tx
         .insert(prices)
-        .values({ productId: id, price, validFrom: on, validDays })
+        .values({ productId: id, price, validFrom: on, validDays, source })
         .onConflictDoUpdate({
           target: [prices.productId, prices.validFrom],
-          set: { price, validDays },
+          set: { price, validDays, source },
         });
     }
     return id;
@@ -342,6 +404,7 @@ export async function priceHistory(db: Db, productId: string) {
       price: prices.price,
       validFrom: prices.validFrom,
       validDays: prices.validDays,
+      source: prices.source,
     })
     .from(prices)
     .where(eq(prices.productId, productId))

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { savings, spaceTotal, stalePrices, todayIso, totals, usableBudget } from "@saqf/engine";
+import { savings, spaceTotal, stalePrices, todayIso, totals, unavailableChoices, usableBudget } from "@saqf/engine";
 import { Plan } from "@/components/plan/Plan";
 import { Icon } from "@/components/ui";
 import ui from "@/components/ui/ui.module.css";
@@ -32,6 +32,7 @@ export default function FlatHome() {
   const top3 = suggestions.slice(0, 3).reduce((sum, x) => sum + x.save, 0);
   const meta = [project.floor, `${formatDecimal(area)} م²`, project.status === "brick" ? "طوب أحمر" : "محارة جاهزة"].filter(Boolean);
   const stale = stalePrices(spaces, project, todayIso(), catalog);
+  const missing = unavailableChoices(spaces, project, catalog);
   const costOf = new Map(ranked.map((r) => [r.sp.id, r.value]));
 
   return (
@@ -119,6 +120,28 @@ export default function FlatHome() {
             <small>{project.reserve ? "ومعاك احتياطي 5٪ للمفاجآت" : "فكّر تسيب احتياطي للمفاجآت"}</small>
           </span>
         </div>
+      )}
+
+      {missing.length > 0 && (
+        <Link href={`/flat/space/${missing[0]!.spaceIds[0]}`} className={`${s.alert} ${s.bad}`}>
+          <span className={s.alertIcon}>
+            <Icon name="close" />
+          </span>
+          <span className={s.alertText}>
+            <b>
+              {missing.length === 1 ? (
+                "منتج اخترته مش متوفر دلوقتي"
+              ) : (
+                <>
+                  <span className="n">{missing.length}</span> منتجات اخترتها مش متوفرة دلوقتي
+                </>
+              )}
+            </b>
+            <small>
+              {missing.map((x) => `${x.item}: ${x.opt.name}`).join("، ")}. اختار بديل أو استنى المورد
+            </small>
+          </span>
+        </Link>
       )}
 
       {stale.length > 0 && (

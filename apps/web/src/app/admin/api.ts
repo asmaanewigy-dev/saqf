@@ -2,7 +2,12 @@ import type { AdminItem, AdminSupplier } from "@saqf/db";
 import type { Unit } from "@saqf/engine";
 
 export type AdminData = { suppliers: AdminSupplier[]; items: AdminItem[]; units: Unit[] };
-export type PriceRow = { price: number; validFrom: string; validDays: number };
+export type PriceRow = { price: number; validFrom: string; validDays: number; source: "seed" | "admin" | "supplier" };
+
+export const SOURCE_NAME: Record<PriceRow["source"], string> = { seed: "البيانات الأولى", admin: "الإدارة", supplier: "المورد" };
+
+/** "+201012345678" ← "01012345678" (أسهل في القراية والكتابة) */
+export const localLogin = (login: string | null) => (login ? login.replace(/^\+20/, "0") : "");
 
 export type Res<T> = { ok: true; data: T } | { ok: false; status: number; error: string };
 

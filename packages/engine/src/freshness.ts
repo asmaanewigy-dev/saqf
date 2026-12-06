@@ -94,3 +94,36 @@ export function stalePrices(
     }
   return [...found.values()].sort((a, b) => b.material - a.material);
 }
+
+/** المنتج متوفر عند المورد؟ */
+export const isAvailable = (opt: Pick<ProductOption, "available">) => opt.available !== false;
+
+/** منتجات مختارة في الشقة بس مش متوفرة دلوقتي عند المورد */
+export function unavailableChoices(
+  spaces: Space[],
+  project: ProjectSettings,
+  catalog: Catalog = DEMO_CATALOG,
+): { key: ItemKey; tier: Tier; item: string; opt: ProductOption; spaces: string[]; spaceIds: string[] }[] {
+  const found = new Map<string, { key: ItemKey; tier: Tier; item: string; opt: ProductOption; spaces: string[]; spaceIds: string[] }>();
+  for (const space of spaces)
+    for (const line of spaceLines(space, project, catalog)) {
+      if (isAvailable(line.opt)) continue;
+      const id = `${line.key}:${line.opt.tier}`;
+      const cur = found.get(id);
+      if (cur) {
+        if (!cur.spaceIds.includes(space.id)) {
+          cur.spaceIds.push(space.id);
+          cur.spaces.push(space.name);
+        }
+      } else
+        found.set(id, {
+          key: line.key,
+          tier: line.opt.tier,
+          item: line.cat.name,
+          opt: line.opt,
+          spaces: [space.name],
+          spaceIds: [space.id],
+        });
+    }
+  return [...found.values()];
+}

@@ -12,7 +12,7 @@ import { Button, Icon, Sheet, useToast } from "@/components/ui";
 import ui from "@/components/ui/ui.module.css";
 import { formatDecimal, formatInt } from "@/lib/format";
 import { SPACE_TYPES } from "@/lib/spaceTypes";
-import { PriceDate } from "@/components/price/PriceDate";
+import { PriceDate, Unavailable } from "@/components/price/PriceDate";
 import { useCatalog } from "@/state/CatalogProvider";
 import { useFlat } from "@/state/FlatProvider";
 
@@ -116,6 +116,7 @@ export default function RoomPage() {
                 <span className={s.tier}>{TIER_NAME[l.opt.tier]}</span>
                 <small>
                   {suppliers[l.opt.sup]?.name ?? l.opt.sup} · <span className="n">{formatInt(l.opt.price)}</span> ج.م/{l.cat.unit} · <PriceDate opt={l.opt} today={today} />
+                  <Unavailable opt={l.opt} />
                 </small>
               </span>
               <Button variant="blue" size="sm" onClick={() => setSwapKey(l.key)} aria-label={`غيّر ${l.cat.name}`}>

@@ -8,7 +8,7 @@ import { Logo } from "@/components/brand/Logo";
 import { Button, Sheet, useToast } from "@/components/ui";
 import { changed, numText, percentToWaste, readNumber, wasteToPercent } from "@/lib/adminForm";
 import { formatDateAr, formatInt } from "@/lib/format";
-import { call, type AdminData, type PriceRow } from "./api";
+import { call, localLogin, SOURCE_NAME, type AdminData, type PriceRow } from "./api";
 import s from "./admin.module.css";
 
 type Load = { kind: "loading" } | { kind: "error"; status: number; error: string } | { kind: "ready"; data: AdminData };
@@ -116,7 +116,7 @@ function ItemsTab({ data, refresh }: { data: AdminData; refresh: () => Promise<v
                 </span>
                 <span className={s.prices}>
                   {i.products.map((p) => (
-                    <span key={p.id} className={`${s.price} ${stale(p) ? s.stale : ""}`} title={supName(p.supplierId)}>
+                    <span key={p.id} className={`${s.price} ${stale(p) ? s.stale : ""} ${p.available ? "" : s.off}`} title={supName(p.supplierId)}>
                       <small>{TIER_NAME[p.tier]}</small>
                       <span className="n">{p.price === null ? "—" : formatInt(p.price)}</span>
                     </span>
@@ -262,6 +262,7 @@ function ProductEditor({ product, unit, suppliers, refresh }: { product: AdminPr
     supplierId: product.supplierId,
     price: numText(product.price),
     validDays: numText(product.validDays ?? 30),
+    available: product.available,
   });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -274,8 +275,8 @@ function ProductEditor({ product, unit, suppliers, refresh }: { product: AdminPr
     const bad = [price, validDays].find((x) => typeof x === "string");
     if (bad) return setError(bad as string);
     const patch = changed(
-      { name: product.name, supplierId: product.supplierId, price: product.price, validDays: product.validDays },
-      { name: f.name.trim(), supplierId: f.supplierId, price: price as number, validDays: validDays as number },
+      { name: product.name, supplierId: product.supplierId, price: product.price, validDays: product.validDays, available: product.available },
+      { name: f.name.trim(), supplierId: f.supplierId, price: price as number, validDays: validDays as number, available: f.available },
     );
     if (!Object.keys(patch).length) return setError("مفيش حاجة اتغيرت.");
     setBusy(true);
@@ -338,6 +339,10 @@ function ProductEditor({ product, unit, suppliers, refresh }: { product: AdminPr
           <input id={id("days")} className={`${s.input} n`} inputMode="numeric" value={f.validDays} onChange={(e) => setF({ ...f, validDays: e.target.value })} />
         </Field>
       </div>
+      <label className={s.check}>
+        <input type="checkbox" checked={f.available} onChange={(e) => setF({ ...f, available: e.target.checked })} />
+        متوفر عند المورد دلوقتي
+      </label>
       {error && (
         <p className={s.error} role="alert">
           {error}
@@ -362,7 +367,7 @@ function ProductEditor({ product, unit, suppliers, refresh }: { product: AdminPr
             <li key={h.validFrom}>
               <span>{formatDateAr(h.validFrom)}</span>
               <span>
-                <span className="n">{formatInt(h.price)}</span> ج.م · <span className="n">{h.validDays}</span> يوم
+                <span className="n">{formatInt(h.price)}</span> ج.م · <span className="n">{h.validDays}</span> يوم · {SOURCE_NAME[h.source]}
               </span>
             </li>
           ))}
@@ -394,6 +399,7 @@ function SuppliersTab({ data, refresh }: { data: AdminData; refresh: () => Promi
                     <span className="n">{x.phone}</span>
                   </>
                 )}
+                {x.login ? " · ليه حساب" : ""}
               </small>
             </span>
             <span className={s.count}>
@@ -418,15 +424,20 @@ function SuppliersTab({ data, refresh }: { data: AdminData; refresh: () => Promi
 
 function SupplierEditor({ supplier, refresh, onClose }: { supplier: AdminSupplier | null; refresh: () => Promise<void>; onClose: () => void }) {
   const toast = useToast();
-  const [f, setF] = useState({ name: supplier?.name ?? "", area: supplier?.area ?? "", phone: supplier?.phone ?? "" });
+  const [f, setF] = useState({
+    name: supplier?.name ?? "",
+    area: supplier?.area ?? "",
+    phone: supplier?.phone ?? "",
+    login: localLogin(supplier?.login ?? null),
+  });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
   const save = async (e: FormEvent) => {
     e.preventDefault();
-    const after = { name: f.name.trim(), area: f.area.trim(), phone: f.phone.trim() || null };
+    const after = { name: f.name.trim(), area: f.area.trim(), phone: f.phone.trim() || null, login: f.login.trim() || null };
     if (!after.name || !after.area) return setError("اكتب اسم المورد والمنطقة.");
-    const body = supplier ? changed({ name: supplier.name, area: supplier.area, phone: supplier.phone }, after) : after;
+    const body = supplier ? changed({ name: supplier.name, area: supplier.area, phone: supplier.phone, login: localLogin(supplier.login) || null }, after) : after;
     if (!Object.keys(body).length) return setError("مفيش حاجة اتغيرت.");
     setBusy(true);
     setError("");
@@ -455,6 +466,9 @@ function SupplierEditor({ supplier, refresh, onClose }: { supplier: AdminSupplie
         </Field>
         <Field label="التليفون (اختياري)" id="sup-phone">
           <input id="sup-phone" className={`${s.input} n`} inputMode="tel" dir="ltr" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} />
+        </Field>
+        <Field label="حساب المورد (اختياري)" id="sup-login" help="إيميل أو موبايل المورد. لما يدخل بيه يقدر يحدّث أسعار منتجاته بنفسه من صفحة المورد.">
+          <input id="sup-login" className={s.input} dir="ltr" value={f.login} onChange={(e) => setF({ ...f, login: e.target.value })} placeholder="01012345678 أو shop@mail.com" />
         </Field>
         {error && (
           <p className={s.error} role="alert">

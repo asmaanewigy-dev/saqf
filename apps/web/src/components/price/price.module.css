@@ -5,3 +5,7 @@
 .soon {
   color: var(--yellow-mark);
 }
+.off {
+  color: var(--bad);
+  font-weight: 600;
+}

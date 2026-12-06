@@ -114,8 +114,8 @@ describe.skipIf(!TEST_URL)("admin catalog", () => {
     );
 
     expect(await priceHistory(db, mid.id)).toEqual([
-      { price: 690, validFrom: "2026-12-10", validDays: 14 },
-      { price: 620, validFrom: "2026-11-03", validDays: 30 },
+      { price: 690, validFrom: "2026-12-10", validDays: 14, source: "admin" },
+      { price: 620, validFrom: "2026-11-03", validDays: 30, source: "seed" },
     ]);
     // المستخدمين بيشوفوا السعر الجديد من يومه، والحساب بيتغير
     const before = await loadCatalog(db, "2026-12-09");
@@ -136,6 +136,7 @@ describe.skipIf(!TEST_URL)("admin catalog", () => {
       price: 95,
       validFrom: "2026-12-11",
       validDays: 60,
+      source: "admin",
     });
   });
 

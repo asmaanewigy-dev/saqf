@@ -41,6 +41,11 @@ export function AccountCard() {
             <Link href="/flat/projects" className={s.more}>
               كل شققي ←
             </Link>
+            {account.user.supplier && (
+              <Link href="/supplier" className={s.more}>
+                صفحة المورد ←
+              </Link>
+            )}
             {account.user.admin && (
               <Link href="/admin" className={s.more}>
                 لوحة الإدارة ←

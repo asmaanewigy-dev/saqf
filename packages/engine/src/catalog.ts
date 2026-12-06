@@ -20,6 +20,8 @@ export interface ProductOption {
   date: string;
   /** السعر صالح لكام يوم من تاريخه (لو مش موجود: DEFAULT_VALID_DAYS) */
   validDays?: number;
+  /** false لو المورد قال إن المنتج مش متوفر دلوقتي (لو مش موجود: متوفر) */
+  available?: boolean;
   /** شكل البلاط في الواجهة: لون الخلفية ومقاس المربعات */
   swatch?: { color: string; size: string };
 }

@@ -50,8 +50,10 @@ export {
 export {
   adminCatalog,
   createSupplier,
+  LoginTaken,
   parseItemPatch,
   parseProductPatch,
+  parseSupplierProductPatch,
   parseSupplier,
   priceHistory,
   UNITS,
@@ -62,5 +64,12 @@ export {
   type AdminItem,
   type AdminProduct,
   type AdminSupplier,
+  type SupplierProductInput,
 } from "./admin";
+export {
+  supplierForUser,
+  supplierProducts,
+  updateSupplierProduct,
+  type SupplierProduct,
+} from "./supplier";
 export { isAdmin, parseAdmins } from "./admins";
