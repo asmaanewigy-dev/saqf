@@ -119,6 +119,9 @@ export const api = {
   quotes: (id: string) => call<{ quotes: QuoteItem[]; error?: string }>("GET", `/api/projects/${id}/quotes`),
   requestQuotes: (id: string, suppliers: string[]) =>
     call<{ quotes: QuoteItem[]; error?: string }>("POST", `/api/projects/${id}/quotes`, { suppliers }),
+  share: (id: string) => call<{ token: string | null }>("GET", `/api/projects/${id}/share`),
+  startShare: (id: string) => call<{ token: string }>("POST", `/api/projects/${id}/share`),
+  stopShare: (id: string) => call<{ token: null }>("DELETE", `/api/projects/${id}/share`),
   replace: (id: string, f: Flat) =>
     call<ServerProject>("PUT", `/api/projects/${id}`, payload(f)),
 };

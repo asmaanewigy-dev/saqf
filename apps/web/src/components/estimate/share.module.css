@@ -1,0 +1,55 @@
+.sheet { padding: 18px 18px 24px; display: flex; flex-direction: column; gap: 12px; }
+.head { display: flex; justify-content: space-between; align-items: center; }
+.head h2 { font-size: 20px; margin: 0; }
+.close {
+  border: 0;
+  background: var(--soft);
+  color: var(--text);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  font-size: 15px;
+  cursor: pointer;
+}
+.muted { color: var(--muted); font-size: 13.5px; margin: 0; }
+.error { color: var(--bad); font-size: 13.5px; margin: 0; }
+.box { background: var(--soft); border-radius: 14px; padding: 12px 14px; font-size: 13.5px; }
+.box p { margin: 0 0 8px; }
+.loginBtn { font-weight: 700; color: var(--blue); }
+.linkLabel { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; }
+.link {
+  font: inherit;
+  font-weight: 400;
+  font-size: 13.5px;
+  padding: 11px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--text);
+  text-align: left;
+}
+.row { display: flex; gap: 10px; }
+.row > * { flex: 1; }
+.whatsapp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-weight: 700;
+  font-size: 14.5px;
+  text-decoration: none;
+  background: #1e8f4e;
+  color: #fff;
+}
+.stop {
+  align-self: center;
+  border: 0;
+  background: none;
+  color: var(--bad);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 6px;
+}

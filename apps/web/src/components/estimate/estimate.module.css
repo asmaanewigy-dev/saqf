@@ -38,3 +38,5 @@
 .stale li > span:last-child { text-align: end; flex: none; }
 .stale li + li { border-top: 1px solid var(--line); }
 .stale li small { font-size: 12px; }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.actions > * { flex: 1; }

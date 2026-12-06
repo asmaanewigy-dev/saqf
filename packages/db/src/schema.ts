@@ -235,6 +235,8 @@ export const projects = pgTable(
     /** سقف الميزانية بالجنيه */
     budget: integer("budget").notNull(),
     reserve: boolean("reserve").notNull().default(true),
+    /** لينك المشاركة (للقراية بس). null = الشقة مش متشاركة */
+    shareToken: text("share_token").unique(),
     createdAt: createdAt(),
     updatedAt: timestamp("updated_at", { withTimezone: true })
       .notNull()
