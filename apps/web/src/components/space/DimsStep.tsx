@@ -7,6 +7,7 @@ import { formatDecimal, formatInt } from "@/lib/format";
 import { canStep, stepField, type NumericField, type SpaceForm } from "@/lib/spaceForm";
 import { useCatalog } from "@/state/CatalogProvider";
 import { useFlat } from "@/state/FlatProvider";
+import { useActiveQuotes } from "@/state/useActiveQuotes";
 import s from "./space.module.css";
 
 const FIELDS: [NumericField, string][] = [
@@ -34,9 +35,10 @@ export function DimsStep({
   editing?: Space;
 }) {
   const { flat } = useFlat();
+  const quotes = useActiveQuotes();
   const { catalog } = useCatalog();
   if (!flat) return null;
-  const { project, spaces, quotes } = flat;
+  const { project, spaces } = flat;
 
   const preview: Space = { id: editing?.id ?? "preview", sel: editing?.sel ?? {}, keep: editing?.keep ?? false, ...form };
   const g = geometry(preview, project.height);

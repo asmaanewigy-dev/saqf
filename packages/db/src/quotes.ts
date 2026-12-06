@@ -104,6 +104,8 @@ export interface ProjectQuote {
   /** تقدير سقف لخامات المورد وقت الطلب */
   est: number;
   sentAt: string;
+  /** البنود اللي اتطلبت (عشان نعرف لو الشقة اتغيرت بعد الطلب) */
+  lines: QuoteLine[];
   /** رد المورد (لو رد) */
   reply: QuoteReply | null;
 }
@@ -146,6 +148,7 @@ export async function listQuotes(
       area: suppliers.area,
       status: quoteRequests.status,
       items: sql<number>`jsonb_array_length(${quoteRequests.lines})::int`,
+      lines: quoteRequests.lines,
       est: quoteRequests.est,
       sentAt: quoteRequests.sentAt,
       ...replyCols,
@@ -161,6 +164,7 @@ export async function listQuotes(
     items: r.items,
     est: r.est,
     sentAt: r.sentAt.toISOString(),
+    lines: r.lines,
     reply: replyOf(r),
   }));
 }

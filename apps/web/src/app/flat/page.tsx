@@ -8,6 +8,7 @@ import ui from "@/components/ui/ui.module.css";
 import { formatDecimal, formatInt } from "@/lib/format";
 import { useCatalog } from "@/state/CatalogProvider";
 import { useFlat } from "@/state/FlatProvider";
+import { useActiveQuotes } from "@/state/useActiveQuotes";
 import { Gauge } from "./Gauge";
 import s from "./home.module.css";
 
@@ -18,9 +19,10 @@ const rampColor = (i: number) => RAMP[Math.min(i, RAMP.length - 1)]!;
 /** شاشة الشقة الرئيسية (تاسك #11) */
 export default function FlatHome() {
   const { flat, account } = useFlat();
+  const quotes = useActiveQuotes();
   const { catalog } = useCatalog();
   if (!flat) return null;
-  const { project, spaces, quotes } = flat;
+  const { project, spaces } = flat;
 
   const t = totals(spaces, project, quotes, catalog);
   const cap = usableBudget(project);

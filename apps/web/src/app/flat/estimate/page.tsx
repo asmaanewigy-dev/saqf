@@ -14,15 +14,17 @@ import {
 } from "@/lib/format";
 import { useCatalog } from "@/state/CatalogProvider";
 import { useFlat } from "@/state/FlatProvider";
+import { useActiveQuotes } from "@/state/useActiveQuotes";
 import s from "./estimate.module.css";
 
 /** شاشة المقايسة الكاملة والطباعة (تاسك #17) */
 export default function EstimatePage() {
   const { flat } = useFlat();
+  const quotes = useActiveQuotes();
   const { catalog, suppliers } = useCatalog();
   const toast = useToast();
   if (!flat) return null;
-  const { project, spaces, quotes } = flat;
+  const { project, spaces } = flat;
   const t = totals(spaces, project, quotes, catalog);
   const today = todayIso();
   const stale = stalePrices(spaces, project, today, catalog);

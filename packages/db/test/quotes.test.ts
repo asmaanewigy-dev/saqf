@@ -81,6 +81,7 @@ describe.skipIf(!TEST_URL)("quote requests", () => {
     const expected = supplierRequests(demoSpaces(), demoProject(), catalog);
     const s1 = list.find((q) => q.supplier.code === "s1")!;
     expect(s1.items).toBe(expected.s1!.lines.length);
+    expect(s1.lines).toEqual(expected.s1!.lines);
     expect(s1.est).toBeCloseTo(totals(demoSpaces(), demoProject(), {}, catalog).bySup.s1!.material, 1);
 
     const inbox = await quoteRequestsForSupplier(db, await supplierId("s1"));

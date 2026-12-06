@@ -22,8 +22,10 @@ import {
   fromServer,
   startAction,
   type Account,
+  type QuoteItem,
   type SyncStatus,
 } from "./sync";
+import { replyKey, unseenReplies } from "@/lib/quotes";
 
 interface FlatContextValue {
   /** null لحد ما نقرا الحفظ من الجهاز، أو لو مفيش شقة لسه */
@@ -48,6 +50,14 @@ interface FlatContextValue {
    * بيرجّع id الشقة على السيرفر لو كل التعديلات اتحفظت، أو null لو لسه.
    */
   flush: () => Promise<string | null>;
+  /** عروض الموردين للشقة دي (من الحساب) */
+  quotes: QuoteItem[];
+  /** ردود جديدة المستخدم لسه ما شافهاش */
+  newQuotes: QuoteItem[];
+  /** يجيب العروض من السيرفر دلوقتي (أو يحطها لو معاه اللستة) */
+  refreshQuotes: (list?: QuoteItem[]) => Promise<void>;
+  /** المستخدم شاف كل الردود اللي موجودة */
+  markQuotesSeen: () => void;
 }
 
 const FlatContext = createContext<FlatContextValue | null>(null);
@@ -57,6 +67,17 @@ const storage = () =>
 
 /** بعد آخر تعديل بقد إيه نبعت للسيرفر */
 const PUSH_DELAY = 800;
+/** كل قد إيه نسأل السيرفر على عروض جديدة */
+const QUOTES_EVERY = 60_000;
+const SEEN_KEY = "saqf.quotes.seen.v1";
+const readSeen = (): Set<string> => {
+  try {
+    const v: unknown = JSON.parse(storage()?.getItem(SEEN_KEY) ?? "[]");
+    return new Set(Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
+  } catch {
+    return new Set();
+  }
+};
 /** لو الحفظ فشل، نحاول تاني بعد قد إيه */
 const RETRY_DELAY = 10_000;
 
@@ -66,6 +87,8 @@ export function FlatProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [account, setAccount] = useState<Account | null>(null);
   const [sync, setSync] = useState<SyncStatus>("local");
+  const [quotes, setQuotes] = useState<QuoteItem[]>([]);
+  const [seen, setSeen] = useState<Set<string>>(() => new Set());
 
   const latest = useRef<Flat | null>(null);
   const signedIn = useRef(false);
@@ -234,6 +257,65 @@ export function FlatProvider({ children }: { children: ReactNode }) {
   // شقة فاضية: مش تعديل من المستخدم، فمبتتحفظش على الحساب غير لما يعدّل فيها
   const startNew = useCallback(() => set(newFlat()), [set]);
 
+  // ---------- عروض الموردين ----------
+
+  const serverId = flat?.serverId;
+  const userId = account?.user?.id;
+  const quotesFor = useRef<string | undefined>(undefined);
+
+  const refreshQuotes = useCallback(
+    async (list?: QuoteItem[]) => {
+      const id = latest.current?.serverId;
+      if (!id || !signedIn.current) return setQuotes([]);
+      if (list) {
+        quotesFor.current = id;
+        return setQuotes(list);
+      }
+      const res = await api.quotes(id).catch(() => null);
+      // لو فتح شقة تانية وإحنا بنجيب، منكتبش عروض القديمة
+      if (latest.current?.serverId !== id) return;
+      if (res?.status === 200 && res.data) {
+        quotesFor.current = id;
+        setQuotes(res.data.quotes);
+      }
+    },
+    [],
+  );
+
+  useEffect(() => setSeen(readSeen()), []);
+
+  useEffect(() => {
+    if (quotesFor.current !== serverId) setQuotes([]);
+    if (!userId || !serverId) return;
+    void refreshQuotes();
+    const tick = () => {
+      if (document.visibilityState === "visible") void refreshQuotes();
+    };
+    const timer = setInterval(tick, QUOTES_EVERY);
+    window.addEventListener("focus", tick);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("focus", tick);
+    };
+  }, [userId, serverId, refreshQuotes]);
+
+  const markQuotesSeen = useCallback(() => {
+    setSeen((prev) => {
+      const keys = quotes.map(replyKey).filter((k): k is string => !!k);
+      if (keys.every((k) => prev.has(k))) return prev;
+      // آخر 200 بس، عشان الحفظ ميكبرش على الفاضي
+      const next = new Set([...prev, ...keys].slice(-200));
+      try {
+        storage()?.setItem(SEEN_KEY, JSON.stringify([...next]));
+      } catch {
+        // مش مهم
+      }
+      return next;
+    });
+  }, [quotes]);
+
+  const newQuotes = unseenReplies(quotes, seen);
+
   const signOut = useCallback(async () => {
     // آخر محاولة نحفظ قبل ما نخرج
     await flush().catch(() => undefined);
@@ -241,6 +323,7 @@ export function FlatProvider({ children }: { children: ReactNode }) {
     signedIn.current = false;
     epoch.current++;
     clearFlat(storage());
+    setQuotes([]);
     set(null);
     setAccount((a) => a && { ...a, user: null });
     setSync("local");
@@ -283,6 +366,10 @@ export function FlatProvider({ children }: { children: ReactNode }) {
         openProject,
         createProject,
         flush,
+        quotes,
+        newQuotes,
+        refreshQuotes,
+        markQuotesSeen,
       }}
     >
       {children}

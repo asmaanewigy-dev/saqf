@@ -26,3 +26,14 @@
 .tab[aria-current="page"] svg { color: var(--blue); }
 
 @media print { .tabs { display: none; } }
+.icon { position: relative; display: inline-flex; }
+.dot {
+  position: absolute;
+  top: -2px;
+  inset-inline-end: -4px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--bad);
+  border: 2px solid var(--card);
+}

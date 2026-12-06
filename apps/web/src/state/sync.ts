@@ -1,4 +1,4 @@
-import type { Project, Space } from "@saqf/engine";
+import type { Project, QuoteLine, Space } from "@saqf/engine";
 import type { Flat } from "./flat";
 
 /*
@@ -102,6 +102,7 @@ export interface QuoteItem {
   items: number;
   est: number;
   sentAt: string;
+  lines: QuoteLine[];
   /** رد المورد بعرض مؤكد */
   reply: { offer: number; validDays: number; note: string | null; repliedAt: string } | null;
 }

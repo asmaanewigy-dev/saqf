@@ -7,6 +7,7 @@ import { formatDecimal, formatInt } from "@/lib/format";
 import { PriceDate, Unavailable } from "@/components/price/PriceDate";
 import { useCatalog } from "@/state/CatalogProvider";
 import { useFlat } from "@/state/FlatProvider";
+import { useActiveQuotes } from "@/state/useActiveQuotes";
 import { Swatch } from "./Swatch";
 import s from "./swap.module.css";
 
@@ -25,6 +26,7 @@ export function SwapSheet({ space, itemKey, onClose }: { space: Space; itemKey: 
 
 function SwapContent({ space, itemKey, onClose }: { space: Space; itemKey: ItemKey; onClose: () => void }) {
   const { flat, update } = useFlat();
+  const quotes = useActiveQuotes();
   const toast = useToast();
   const { catalog, suppliers } = useCatalog();
   const item = flat ? itemsFor(space, flat.project).find((i) => i.key === itemKey) : undefined;
@@ -32,7 +34,7 @@ function SwapContent({ space, itemKey, onClose }: { space: Space; itemKey: ItemK
   const [pick, setPick] = useState<Tier | undefined>(current?.opt.tier);
 
   if (!flat || !item || !current || !pick) return null;
-  const { project, spaces, quotes } = flat;
+  const { project, spaces } = flat;
   const cat = catalog[itemKey];
   const today = todayIso();
 

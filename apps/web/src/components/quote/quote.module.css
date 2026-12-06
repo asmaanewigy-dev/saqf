@@ -68,8 +68,16 @@
 .offer { flex-direction: column; align-items: stretch; border-color: var(--good); }
 .offerHead { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .offerRow { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; font-size: 13px; }
-.offerRow b { font-size: 20px; font-family: var(--font-display), sans-serif; }
-.offerRow small { display: block; }
 .expired { color: var(--bad); font-size: 13px; }
 .note { margin: 0; font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 8px; }
 .option .warn { display: block; color: var(--bad); margin-top: 4px; }
+.inactive { border-color: var(--line); }
+.badTag { background: var(--bad-bg); color: var(--bad); }
+.compare { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.compare > div { background: var(--soft); border-radius: 12px; padding: 8px 12px; }
+.compare small { display: block; color: var(--muted); font-size: 12px; }
+.compare b { font-size: 19px; font-family: var(--font-display), sans-serif; }
+.compare .k { background: var(--blue-soft); }
+.good { color: var(--good); }
+.bad { color: var(--bad); }
+.why { margin: 0; font-size: 12.5px; color: var(--bad); }

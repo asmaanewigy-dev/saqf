@@ -1,4 +1,5 @@
 import { TabBar } from "@/components/nav/TabBar";
+import { QuoteNotifier } from "@/components/quote/QuoteNotifier";
 import { ToastProvider } from "@/components/ui";
 import { CatalogProvider } from "@/state/CatalogProvider";
 import { FlatProvider } from "@/state/FlatProvider";
@@ -15,6 +16,7 @@ export default function FlatLayout({ children }: { children: React.ReactNode }) 
           <FlatGate>{children}</FlatGate>
         </div>
         <TabBar />
+        <QuoteNotifier />
       </ToastProvider>
     </FlatProvider>
     </CatalogProvider>

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Supplier, SupplierRequest } from "@saqf/engine";
+import { compareOffer, quoteState, type QuoteState } from "@/lib/quotes";
 import { Button, Sheet, useToast } from "@/components/ui";
 import { formatDateAr, formatInt, offerEnds } from "@/lib/format";
 import { useFlat } from "@/state/FlatProvider";
@@ -14,25 +15,14 @@ import s from "./quote.module.css";
  * كل مورد بيوصله بنوده وكمياته بس، من غير اسمك أو رقمك أو ميزانيتك.
  */
 export function QuotesSection({ bySup, suppliers }: { bySup: Record<string, SupplierRequest>; suppliers: Record<string, Supplier> }) {
-  const { flat, account } = useFlat();
-  const [quotes, setQuotes] = useState<QuoteItem[]>([]);
+  const { account, quotes, refreshQuotes, markQuotesSeen } = useFlat();
   const [open, setOpen] = useState(false);
-  const serverId = flat?.serverId;
   const signedIn = !!account?.user;
 
+  // المستخدم فاتح المقايسة وشايف العروض: يبقى شاف الردود الجديدة
   useEffect(() => {
-    if (!signedIn || !serverId) return setQuotes([]);
-    let cancelled = false;
-    api
-      .quotes(serverId)
-      .then((r) => {
-        if (!cancelled && r.status === 200 && r.data) setQuotes(r.data.quotes);
-      })
-      .catch(() => undefined);
-    return () => {
-      cancelled = true;
-    };
-  }, [signedIn, serverId]);
+    if (quotes.length) markQuotesSeen();
+  }, [quotes, markQuotesSeen]);
 
   return (
     <>
@@ -40,7 +30,7 @@ export function QuotesSection({ bySup, suppliers }: { bySup: Record<string, Supp
         <section className={s.list} aria-label="عروض الموردين">
           <h2>عروض الموردين</h2>
           {quotes.map((q) => (
-            <QuoteCard key={q.id} q={q} />
+            <QuoteCard key={q.id} q={q} current={bySup[q.supplier.code]} />
           ))}
         </section>
       )}
@@ -56,7 +46,7 @@ export function QuotesSection({ bySup, suppliers }: { bySup: Record<string, Supp
             replied={new Set(quotes.filter((q) => q.reply).map((q) => q.supplier.code))}
             signedIn={signedIn}
             onClose={() => setOpen(false)}
-            onSent={setQuotes}
+            onSent={(list) => void refreshQuotes(list)}
           />
         )}
       </Sheet>
@@ -166,8 +156,16 @@ function RequestSheet({
   );
 }
 
-/** كارت عرض مورد: مستني الرد، أو العرض المؤكد بسعره وصلاحيته */
-function QuoteCard({ q }: { q: QuoteItem }) {
+const STATE_TAG: Record<QuoteState, string> = {
+  wait: "مستني الرد",
+  active: "داخل في الإجمالي",
+  expired: "العرض انتهى",
+  changed: "الكميات اتغيرت",
+};
+
+/** كارت عرض مورد: مستني الرد، أو العرض المؤكد بسعره ومقارنته بتقدير سقف */
+function QuoteCard({ q, current }: { q: QuoteItem; current: SupplierRequest | undefined }) {
+  const state = quoteState(q, current);
   const head = (
     <div>
       <b>{q.supplier.name}</b>
@@ -181,27 +179,48 @@ function QuoteCard({ q }: { q: QuoteItem }) {
     return (
       <div className={`${s.card} ${s.wait}`}>
         {head}
-        <span className={s.tag}>مستني الرد</span>
+        <span className={s.tag}>{STATE_TAG.wait}</span>
       </div>
     );
   const ends = offerEnds(q.reply.repliedAt, q.reply.validDays);
-  const expired = ends.getTime() < Date.now();
+  const cmp = compareOffer(q)!;
+  const cheaper = cmp.diff <= 0;
   return (
-    <div className={`${s.card} ${s.offer}`}>
+    <div className={`${s.card} ${s.offer} ${state === "active" ? "" : s.inactive}`} aria-label={`عرض ${q.supplier.name}`}>
       <div className={s.offerHead}>
         {head}
-        <span className={`${s.tag} ${expired ? "" : s.ok}`}>{expired ? "العرض انتهى" : "عرض مؤكد"}</span>
+        <span className={`${s.tag} ${state === "active" ? s.ok : state === "expired" ? s.badTag : ""}`}>{STATE_TAG[state]}</span>
+      </div>
+      <div className={s.compare}>
+        <div>
+          <small>تقدير سقف</small>
+          <b className="n">{formatInt(q.est)}</b>
+        </div>
+        <div className={s.k}>
+          <small>عرض المورد</small>
+          <b className="n">{formatInt(q.reply.offer)}</b>
+        </div>
       </div>
       <div className={s.offerRow}>
-        <span>
-          <small>سعر الخامات في العرض</small>
-          <b className="n">{formatInt(q.reply.offer)}</b> ج.م
-        </span>
-        <span className={expired ? s.expired : s.muted}>
-          {expired ? "انتهى" : "صالح لحد"} {formatDateAr(ends.toISOString())}
+        <b className={cheaper ? s.good : s.bad}>
+          {cmp.diff === 0 ? (
+            "نفس التقدير بالظبط"
+          ) : (
+            <>
+              {cheaper ? "أقل" : "أعلى"} من التقدير بـ <span className="n">{formatInt(Math.abs(cmp.diff))}</span> (
+              <span className="n">{Math.abs(cmp.pct)}</span>٪)
+            </>
+          )}
+        </b>
+        <span className={state === "expired" ? s.expired : s.muted}>
+          {state === "expired" ? "انتهى" : "صالح لحد"} {formatDateAr(ends.toISOString())}
         </span>
       </div>
       {q.reply.note && <p className={s.note}>{q.reply.note}</p>}
+      {state === "changed" && (
+        <p className={s.why}>عدّلت في الشقة بعد ما طلبت، فالعرض ده مش على نفس الكميات ومش داخل في الإجمالي. اطلب منه عرض جديد.</p>
+      )}
+      {state === "expired" && <p className={s.why}>مدة العرض خلصت، فمش داخل في الإجمالي. اطلب منه عرض جديد لو لسه محتاجه.</p>}
     </div>
   );
 }

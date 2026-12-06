@@ -6,15 +6,17 @@ import { BUDGET_QUICK, canStepBudget, quickLabel, stepBudget } from "@/lib/budge
 import { formatInt } from "@/lib/format";
 import { useCatalog } from "@/state/CatalogProvider";
 import { useFlat } from "@/state/FlatProvider";
+import { useActiveQuotes } from "@/state/useActiveQuotes";
 import s from "./budget.module.css";
 
 /** شاشة سقف الميزانية والتوفير (تاسك #16) */
 export default function BudgetPage() {
   const { flat, update } = useFlat();
+  const quotes = useActiveQuotes();
   const { catalog } = useCatalog();
   const toast = useToast();
   if (!flat) return null;
-  const { project, spaces, quotes } = flat;
+  const { project, spaces } = flat;
 
   const t = totals(spaces, project, quotes, catalog);
   const cap = usableBudget(project);
