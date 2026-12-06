@@ -2,11 +2,30 @@ export * as schema from "./schema";
 export { createDb, type Db } from "./client";
 export { loadCatalog, seedCatalog, today } from "./catalog";
 export {
+  addSpace,
   createProject,
   createUser,
+  deleteProject,
+  deleteSpace,
   getProject,
+  listProjects,
+  replaceProject,
+  SpaceIdConflict,
+  updateProject,
+  updateSpace,
+  type ProjectSummary,
   type StoredProject,
 } from "./projects";
+export {
+  isUuid,
+  LIMITS,
+  parseFlat,
+  parseProject,
+  parseProjectPatch,
+  parseSpace,
+  parseSpacePatch,
+  type Result,
+} from "./validate";
 export { seedDemo, DEMO_USER_EMAIL } from "./seed";
 export {
   maskIdentifier,

@@ -3,7 +3,11 @@ import { demoFlat, loadFlat, newFlat, saveFlat, STORAGE_KEY } from "./flat";
 
 const memory = () => {
   const m = new Map<string, string>();
-  return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), m };
+  return {
+    getItem: (k: string) => m.get(k) ?? null,
+    setItem: (k: string, v: string) => void m.set(k, v),
+    m,
+  };
 };
 
 describe("flat storage", () => {
@@ -35,11 +39,52 @@ describe("flat storage", () => {
   });
 
   it("does not throw when storage is full or blocked", () => {
-    const blocked = { setItem: () => { throw new Error("QuotaExceeded"); } };
+    const blocked = {
+      setItem: () => {
+        throw new Error("QuotaExceeded");
+      },
+    };
     expect(() => saveFlat(blocked, newFlat())).not.toThrow();
   });
 
   it("starts a new flat empty", () => {
     expect(newFlat().spaces).toEqual([]);
+  });
+});
+
+describe("space ids", () => {
+  const memory = () => {
+    const m = new Map<string, string>();
+    return {
+      getItem: (k: string) => m.get(k) ?? null,
+      setItem: (k: string, v: string) => void m.set(k, v),
+      m,
+    };
+  };
+
+  it("the demo flat uses UUIDs the server accepts", () => {
+    expect(demoFlat().spaces.every((s) => /^[0-9a-f-]{36}$/.test(s.id))).toBe(
+      true,
+    );
+  });
+
+  it("upgrades old ids like a1 and marks the flat to be saved", () => {
+    const s = memory();
+    const old = demoFlat();
+    old.spaces[0]!.id = "a1";
+    delete old.dirty;
+    saveFlat(s, old);
+    const loaded = loadFlat(s)!;
+    expect(loaded.spaces[0]!.id).not.toBe("a1");
+    expect(loaded.spaces[1]!.id).toBe(old.spaces[1]!.id);
+    expect(loaded.dirty).toBe(true);
+  });
+
+  it("keeps the server id and dirty flag", () => {
+    const s = memory();
+    saveFlat(s, { ...demoFlat(), serverId: "p1", dirty: false });
+    const loaded = loadFlat(s)!;
+    expect(loaded.serverId).toBe("p1");
+    expect(loaded.dirty).toBeUndefined();
   });
 });

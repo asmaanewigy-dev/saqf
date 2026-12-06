@@ -34,3 +34,9 @@ export async function readJson(req: Request): Promise<Record<string, unknown>> {
     return {};
   }
 }
+
+/** لازم يكون داخل بحساب */
+export const unauthorized = () => fail(401, "لازم تسجّل دخول الأول.");
+
+/** المشروع مش موجود أو مش بتاعه (نفس الرد في الحالتين عشان محدش يعرف إن فيه مشروع بالكود ده) */
+export const notFound = () => fail(404, "الشقة دي مش موجودة.");

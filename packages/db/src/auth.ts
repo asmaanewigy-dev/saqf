@@ -135,14 +135,12 @@ export async function verifyLoginCode(
 
     const token = randomBytes(32).toString("base64url");
     const expiresAt = new Date(now.getTime() + SESSION_TTL_MS);
-    await tx
-      .insert(sessions)
-      .values({
-        id: sha256(token),
-        userId: user!.id,
-        expiresAt,
-        createdAt: now,
-      });
+    await tx.insert(sessions).values({
+      id: sha256(token),
+      userId: user!.id,
+      expiresAt,
+      createdAt: now,
+    });
     return { user: user!, isNew, token, expiresAt };
   });
 }

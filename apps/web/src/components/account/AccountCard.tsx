@@ -1,45 +1,52 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Button, Card } from "@/components/ui";
 import ui from "@/components/ui/ui.module.css";
+import { useFlat } from "@/state/FlatProvider";
+import type { SyncStatus } from "@/state/sync";
 import s from "./account.module.css";
 
-type Me = { available: boolean; user: { id: string; label: string } | null };
+const SYNC_TEXT: Record<SyncStatus, string> = {
+  local: "",
+  syncing: "بنحفظ على حسابك…",
+  saved: "متحفظة على حسابك ✓ تقدر تفتحها من أي جهاز.",
+  error:
+    "مش قادرين نحفظ على حسابك دلوقتي. تعديلاتك متحفظة على الجهاز وهنحاول تاني.",
+};
 
-/** كارت الحساب في الإعدادات: مين داخل، وزرار دخول أو خروج */
+/** كارت الحساب في الإعدادات: مين داخل، وحالة الحفظ، وزرار دخول أو خروج */
 export function AccountCard() {
-  const [me, setMe] = useState<Me | null>(null);
+  const { account, sync, signOut } = useFlat();
+  const router = useRouter();
 
-  useEffect(() => {
-    fetch("/api/auth/me")
-      .then((r) => r.json() as Promise<Me>)
-      .then(setMe)
-      .catch(() => setMe({ available: false, user: null }));
-  }, []);
-
-  const logout = async () => {
-    await fetch("/api/auth/logout", { method: "POST" }).catch(() => undefined);
-    setMe((m) => m && { ...m, user: null });
-  };
-
-  // لسه بيحمّل، أو السيرفر مش متوصل بقاعدة بيانات: منعرضش حاجة
-  if (!me?.available) return null;
+  // لسه بنسأل، أو السيرفر مش متوصل بقاعدة بيانات: منعرضش حاجة
+  if (!account?.available) return null;
 
   return (
     <Card className={s.card} aria-label="الحساب">
-      {me.user ? (
+      {account.user ? (
         <>
           <div>
             <b>
-              داخل بـ <span className="n">{me.user.label}</span>
+              داخل بـ <span className="n">{account.user.label}</span>
             </b>
-            <small>
-              حفظ الشقة على حسابك جاي قريب. لحد دلوقتي متحفظة على الجهاز ده.
+            <small
+              role="status"
+              className={sync === "error" ? s.error : undefined}
+            >
+              {SYNC_TEXT[sync]}
             </small>
           </div>
-          <Button variant="outline" size="sm" onClick={logout}>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={async () => {
+              await signOut();
+              router.push("/");
+            }}
+          >
             خروج
           </Button>
         </>

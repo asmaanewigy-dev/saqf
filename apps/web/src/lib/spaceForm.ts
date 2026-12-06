@@ -1,3 +1,4 @@
+import { uuid } from "./id";
 import type { Space, SpaceType } from "@saqf/engine";
 import { SPACE_TYPES } from "./spaceTypes";
 
@@ -61,5 +62,4 @@ export const toSpace = (form: SpaceForm, id: string): Space => ({
 });
 
 /** id جديد للحيز */
-export const newSpaceId = () =>
-  typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `s${Date.now()}${Math.random().toString(36).slice(2, 7)}`;
+export const newSpaceId = uuid;
