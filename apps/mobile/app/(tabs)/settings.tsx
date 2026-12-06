@@ -6,7 +6,7 @@ import { formatDecimal } from "@saqf/shared/format";
 import { canStepHeight, changeLevel, DEFAULT_FLAT_NAME, stepHeight } from "@saqf/shared/settings";
 import { EXTRA_HINT, kindNoun } from "@saqf/shared/spaceTypes";
 import { useFlat } from "@/state/flat";
-import { Button, Card, ChipSelect, Field, Screen, Sheet, Stepper, SwitchRow, Txt, useToast } from "@/ui";
+import { Button, Card, ChipSelect, FeedbackCard, Field, Screen, Sheet, Stepper, SwitchRow, Txt, useToast } from "@/ui";
 
 const STATUS_OPTIONS = [
   ["brick", "طوب أحمر"],
@@ -115,6 +115,8 @@ export default function Settings() {
           <SwitchRow key={x} title={EXTRA_NAME[x]} description={EXTRA_HINT[x]} value={extras.includes(x)} onChange={(on) => toggleExtra(x, on)} />
         ))}
       </View>
+
+      <FeedbackCard />
 
       <Card>
         <Txt variant="small" muted>

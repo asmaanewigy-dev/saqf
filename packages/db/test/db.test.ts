@@ -42,6 +42,7 @@ describe.skipIf(!TEST_URL)("database", () => {
     );
     expect(rows.map((r) => r.table_name)).toEqual([
       "catalog_items",
+      "feedback",
       "login_codes",
       "prices",
       "products",

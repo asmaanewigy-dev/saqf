@@ -55,6 +55,8 @@ export const unitEnum = pgEnum("unit", ["م²", "م ط", "نقطة", "عدد", "
 export const quoteStatusEnum = pgEnum("quote_status", ["wait", "ok"]);
 export const reviewStatusEnum = pgEnum("review_status", ["requested", "in_review", "done"]);
 export const reviewVerdictEnum = pgEnum("review_verdict", ["ok", "changes"]);
+export const feedbackSourceEnum = pgEnum("feedback_source", ["web", "mobile"]);
+export const feedbackStatusEnum = pgEnum("feedback_status", ["new", "done"]);
 /** مين سجّل السعر: البيانات الأولى، أو المدير، أو المورد نفسه */
 export const priceSourceEnum = pgEnum("price_source", [
   "seed",
@@ -398,3 +400,33 @@ export const reviews = pgTable(
     ),
   ],
 );
+
+/**
+ * آراء المستخدمين من الموقع والتطبيق (تاسك #36).
+ * ممكن تتبعت من غير حساب. الاسم أو الرقم بيتسجل بس لو المستخدم كتبه بنفسه في contact.
+ */
+export const feedback = pgTable(
+  "feedback",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** لو كان داخل بحساب (بيتمسح لو الحساب اتمسح) */
+    userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
+    source: feedbackSourceEnum("source").notNull(),
+    /** قد إيه سقف مفيد من 1 لـ 5 (اختياري) */
+    rating: smallint("rating"),
+    message: text("message").notNull(),
+    /** طريقة تواصل لو حابب نكلمه (اختياري) */
+    contact: text("contact"),
+    /** الصفحة اللي كان فيها */
+    page: text("page"),
+    status: feedbackStatusEnum("status").notNull().default("new"),
+    /** ملاحظة المدير، مثلاً: "اتعملها تاسك #40" */
+    adminNote: text("admin_note"),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("feedback_created_idx").on(t.createdAt),
+    check("feedback_rating_check", sql`${t.rating} is null or ${t.rating} between 1 and 5`),
+  ],
+);
+

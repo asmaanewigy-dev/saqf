@@ -2,6 +2,7 @@ export { Alert } from "./Alert";
 export { Button } from "./Button";
 export { Card } from "./Card";
 export { Chip, ChipSelect } from "./Chips";
+export { FeedbackCard } from "./Feedback";
 export { Field } from "./Field";
 export { Gauge } from "./Gauge";
 export { Icon, IconButton, type IconName } from "./Icon";

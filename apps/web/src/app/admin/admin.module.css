@@ -400,3 +400,21 @@
   color: var(--muted);
   font-size: 12.5px;
 }
+
+/* آراء المستخدمين (تاسك #36) */
+.feedback { display: flex; flex-direction: column; gap: 8px; }
+.feedbackMeta { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 12.5px; color: var(--muted); }
+.feedbackText { margin: 0; white-space: pre-wrap; line-height: 1.7; }
+.feedbackNote {
+  width: 100%;
+  height: 42px;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  padding: 0 12px;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+}
+.feedbackActions { display: flex; flex-wrap: wrap; gap: 8px; }
+.tagRating { background: var(--blue-soft); color: var(--blue); border-radius: 99px; padding: 0 8px; font-weight: 600; }
+.tagDone { background: var(--good-bg); color: var(--good); border-radius: 99px; padding: 0 8px; font-weight: 600; }

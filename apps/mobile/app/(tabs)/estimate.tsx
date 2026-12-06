@@ -6,7 +6,7 @@ import { groupSpaces, spaceWhere } from "@saqf/shared/spaceTypes";
 import { useCatalog } from "@/state/catalog";
 import { useFlat } from "@/state/flat";
 import { useColors } from "@/theme";
-import { Card, Row, Screen, Txt, ltr } from "@/ui";
+import { Card, FeedbackCard, Row, Screen, Txt, ltr } from "@/ui";
 
 /** المقايسة: كل بند بكميته وسعره ومورده، والملخص والافتراضات */
 export default function Estimate() {
@@ -112,6 +112,8 @@ export default function Estimate() {
           </Txt>
         ))}
       </Card>
+
+      <FeedbackCard title="المقايسة دي فادتك؟" lead="قولنا لو فيه بند ناقص أو رقم مش منطقي، أو حاجة مش فاهمها." />
     </Screen>
   );
 }

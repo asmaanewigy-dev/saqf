@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { EXTRAS, stalePrices, supplierRequests, TIER_NAME, todayIso } from "@saqf/engine";
 import { EstimateNotes, EstimateSheet } from "@/components/estimate/EstimateSheet";
+import { FeedbackCard } from "@/components/feedback/FeedbackCard";
 import { ReviewSection } from "@/components/review/ReviewSection";
 import { PdfButton } from "@/components/estimate/PdfButton";
 import { ShareButton } from "@/components/estimate/ShareButton";
@@ -100,6 +101,10 @@ export default function EstimatePage() {
       <div className={`${s.noPrint} ${s.actions}`}>
         <PdfButton name={project.name} onError={() => toast("الطباعة مش متاحة هنا")} />
         <ShareButton disabled={spaces.length === 0} />
+      </div>
+
+      <div className={s.noPrint}>
+        <FeedbackCard title="المقايسة دي فادتك؟" lead="قولنا لو فيه بند ناقص أو رقم مش منطقي، أو حاجة مش فاهمها." />
       </div>
     </div>
   );

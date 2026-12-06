@@ -114,3 +114,18 @@ export {
   type ReviewStatus,
   type ReviewVerdict,
 } from "./reviews";
+export {
+  addFeedback,
+  FEEDBACK_LIMITS,
+  FEEDBACK_PER_HOUR,
+  FeedbackLimit,
+  feedbackSummary,
+  listFeedback,
+  parseFeedback,
+  parseFeedbackUpdate,
+  updateFeedback,
+  type FeedbackInput,
+  type FeedbackItem,
+  type FeedbackSource,
+  type FeedbackStatus,
+} from "./feedback";

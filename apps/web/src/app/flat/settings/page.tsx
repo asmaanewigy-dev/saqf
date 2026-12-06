@@ -20,6 +20,7 @@ import {
   stepHeight,
 } from "@/lib/settings";
 import { EXTRA_HINT, kindNoun } from "@/lib/spaceTypes";
+import { FeedbackCard } from "@/components/feedback/FeedbackCard";
 import { AccountCard } from "@/components/account/AccountCard";
 import { useFlat } from "@/state/FlatProvider";
 import s from "./settings.module.css";
@@ -183,6 +184,8 @@ export default function SettingsPage() {
           />
         ))}
       </section>
+
+      <FeedbackCard />
 
       <Card>
         <p className={s.note}>

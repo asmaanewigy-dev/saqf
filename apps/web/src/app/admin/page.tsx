@@ -8,6 +8,7 @@ import { Logo } from "@/components/brand/Logo";
 import { Button, Sheet, useToast } from "@/components/ui";
 import { changed, numText, percentToWaste, readNumber, wasteToPercent } from "@/lib/adminForm";
 import { formatDateAr, formatInt } from "@/lib/format";
+import { FeedbackTab } from "./FeedbackTab";
 import { call, localLogin, SOURCE_NAME, type AdminData, type PriceRow } from "./api";
 import s from "./admin.module.css";
 
@@ -16,7 +17,7 @@ type Load = { kind: "loading" } | { kind: "error"; status: number; error: string
 /** لوحة إدارة الكتالوج والموردين (تاسك #24). للمديرين بس (متغير البيئة ADMINS). */
 export default function AdminPage() {
   const [load, setLoad] = useState<Load>({ kind: "loading" });
-  const [tab, setTab] = useState<"items" | "suppliers">("items");
+  const [tab, setTab] = useState<"items" | "suppliers" | "feedback">("items");
 
   const refresh = useCallback(async () => {
     const res = await call<AdminData>("GET", "/api/admin/catalog");
@@ -37,8 +38,12 @@ export default function AdminPage() {
           </Link>
           <span className={s.badge}>لوحة الإدارة</span>
         </div>
-        <h1 className={s.title}>الكتالوج والموردين</h1>
-        <p className={s.lead}>أي سعر تغيّره هنا بيوصل لكل المستخدمين فورًا، والسعر القديم بيفضل محفوظ في التاريخ.</p>
+        <h1 className={s.title}>{tab === "feedback" ? "آراء المستخدمين" : "الكتالوج والموردين"}</h1>
+        <p className={s.lead}>
+          {tab === "feedback"
+            ? "اللي الناس كتبوه من الموقع والتطبيق. علّم اللي اتعمل، وانسخ اللي محتاج شغل كتاسك على GitHub."
+            : "أي سعر تغيّره هنا بيوصل لكل المستخدمين فورًا، والسعر القديم بيفضل محفوظ في التاريخ."}
+        </p>
         {load.kind === "ready" && (
           <div className={s.tabs} role="tablist">
             <button role="tab" aria-selected={tab === "items"} className={s.tab} onClick={() => setTab("items")}>
@@ -47,6 +52,9 @@ export default function AdminPage() {
             <button role="tab" aria-selected={tab === "suppliers"} className={s.tab} onClick={() => setTab("suppliers")}>
               الموردين <span className="n">{load.data.suppliers.length}</span>
             </button>
+            <button role="tab" aria-selected={tab === "feedback"} className={s.tab} onClick={() => setTab("feedback")}>
+              آراء المستخدمين
+            </button>
           </div>
         )}
       </header>
@@ -54,7 +62,13 @@ export default function AdminPage() {
       {load.kind === "loading" && <p className={s.note}>لحظة…</p>}
       {load.kind === "error" && <Blocked status={load.status} error={load.error} />}
       {load.kind === "ready" &&
-        (tab === "items" ? <ItemsTab data={load.data} refresh={refresh} /> : <SuppliersTab data={load.data} refresh={refresh} />)}
+        (tab === "items" ? (
+          <ItemsTab data={load.data} refresh={refresh} />
+        ) : tab === "suppliers" ? (
+          <SuppliersTab data={load.data} refresh={refresh} />
+        ) : (
+          <FeedbackTab />
+        ))}
     </main>
   );
 }

@@ -3,7 +3,7 @@ import { FONT, useColors } from "@/theme";
 import { Txt } from "./Txt";
 
 /** خانة نص بعنوان ورسالة خطأ */
-export function Field({ label, error, ...rest }: TextInputProps & { label: string; error?: string | null }) {
+export function Field({ label, error, style, ...rest }: TextInputProps & { label: string; error?: string | null }) {
   const c = useColors();
   return (
     <View style={{ gap: 6 }}>
@@ -13,7 +13,7 @@ export function Field({ label, error, ...rest }: TextInputProps & { label: strin
         aria-invalid={!!error}
         placeholderTextColor={c.muted}
         {...rest}
-        style={[styles.input, { backgroundColor: c.card, borderColor: error ? c.bad : c.line, color: c.text, fontFamily: FONT.body }]}
+        style={[styles.input, { backgroundColor: c.card, borderColor: error ? c.bad : c.line, color: c.text, fontFamily: FONT.body }, style]}
       />
       {error ? (
         <Txt variant="small" style={{ color: c.bad }} role="alert">
