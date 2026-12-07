@@ -1,5 +1,5 @@
 export * as schema from "./schema";
-export { createDb, type Db } from "./client";
+export { createDb, ping, type Db } from "./client";
 export { loadCatalog, seedCatalog, today } from "./catalog";
 export {
   addSpace,

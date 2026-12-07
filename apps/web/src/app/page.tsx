@@ -59,6 +59,9 @@ export default function Splash() {
         <Link href="/login" className={s.login}>
           عندك حساب؟ سجّل دخول
         </Link>
+        <Link href="/privacy" className={s.login}>
+          سياسة الخصوصية
+        </Link>
       </div>
     </main>
   );

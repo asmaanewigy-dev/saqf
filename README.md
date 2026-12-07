@@ -242,6 +242,21 @@ npm run db:seed -w @saqf/db
 - التطبيق بيبعت الآراء لـ `EXPO_PUBLIC_API_URL`.
 - دليل جلسات التجربة مع المستخدمين (مين، والمهام، والأسئلة، وإزاي نحوّل الملاحظات لتاسكات): [docs/user-testing.md](docs/user-testing.md).
 
+## النشر
+
+- **الموقع:** على Vercel (`apps/web/vercel.json`)، وقاعدة البيانات على Neon.
+  البناء بيطبّق الـ migrations لوحده.
+- **كود الدخول:** بيتبعت بالإيميل عن طريق Resend (`RESEND_API_KEY` و `EMAIL_FROM`).
+  الدخول برقم الموبايل متاح في وضع التجربة بس لحد ما نوصّل SMS.
+- **وضع التجربة على Vercel:** مقفول دايمًا على النسخة الحقيقية (`VERCEL_ENV=production`).
+- **المراقبة:** `GET /api/health` بيرجّع `{"ok":true,"db":"up"}`.
+- **سياسة الخصوصية:** في `/privacy`.
+- **تطبيق Android:** بيتبني بـ EAS (`apps/mobile/eas.json`):
+  - `preview` بيطلع APK للتجربة.
+  - `production` بيطلع AAB لـ Google Play.
+
+الخطوات كاملة بالترتيب: [docs/deploy.md](docs/deploy.md).
+
 ## خطة الشغل
 
 الشغل متقسم لمراحل، وكل تاسك موجودة كـ Issue عليها label بالمرحلة:

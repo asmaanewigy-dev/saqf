@@ -7,7 +7,7 @@ import {
 } from "@saqf/db";
 import { getDb } from "@/server/db";
 import { fail, noDb, readJson, sameOrigin } from "@/server/http";
-import { sendLoginCode } from "@/server/sendCode";
+import { cannotSend, sendLoginCode } from "@/server/sendCode";
 
 /** الخطوة 1: المستخدم كتب إيميله أو رقمه، نبعتله كود */
 export async function POST(req: Request) {
@@ -20,6 +20,9 @@ export async function POST(req: Request) {
     typeof identifier === "string" ? parseIdentifier(identifier) : null;
   if (!id)
     return fail(400, "اكتب إيميل صحيح أو رقم موبايل مصري (زي 01012345678).");
+
+  const blocked = cannotSend(id);
+  if (blocked) return fail(id.kind === "phone" ? 400 : 503, blocked);
 
   try {
     const code = await createLoginCode(db, id);

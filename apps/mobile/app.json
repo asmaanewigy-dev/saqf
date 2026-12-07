@@ -7,11 +7,45 @@
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "backgroundColor": "#e9ebef",
-    "ios": { "bundleIdentifier": "app.saqf", "supportsTablet": false },
-    "android": { "package": "app.saqf" },
-    "web": { "output": "single", "bundler": "metro", "lang": "ar", "dir": "rtl" },
-    "plugins": ["expo-router", "expo-font"],
-    "experiments": { "typedRoutes": false },
-    "extra": { "supportsRTL": true, "forcesRTL": true }
+    "ios": {
+      "bundleIdentifier": "app.saqf",
+      "supportsTablet": false
+    },
+    "android": {
+      "package": "app.saqf",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0b1530"
+      }
+    },
+    "web": {
+      "output": "single",
+      "bundler": "metro",
+      "lang": "ar",
+      "dir": "rtl",
+      "favicon": "./assets/icon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160,
+          "resizeMode": "contain",
+          "backgroundColor": "#0b1530"
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": false
+    },
+    "extra": {
+      "supportsRTL": true,
+      "forcesRTL": true
+    },
+    "icon": "./assets/icon.png"
   }
 }

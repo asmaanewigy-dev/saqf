@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { EXTRA_NAME, EXTRAS, TIER_NAME, type BuildingStatus, type Extra, type ProjectKind, type Tier } from "@saqf/engine";
@@ -190,7 +191,8 @@ export default function SettingsPage() {
       <Card>
         <p className={s.note}>
           الأسعار وأسماء الموردين في النسخة دي افتراضية. في النسخة الحقيقية
-          الأسعار بتيجي من موردين الإسكندرية بتاريخ التحديث ومدة الصلاحية.
+          الأسعار بتيجي من موردين الإسكندرية بتاريخ التحديث ومدة الصلاحية.{" "}
+          <Link href="/privacy">سياسة الخصوصية</Link>
         </p>
       </Card>
 
