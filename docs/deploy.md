@@ -24,7 +24,7 @@
 1. ادخلي [neon.tech](https://neon.tech) وسجّلي بحساب GitHub.
 2. اعملي Project جديد:
    - الاسم: `saqf`.
-   - المنطقة: **Europe (Frankfurt)**، أقرب حاجة لمصر.
+   - المنطقة: **Europe (Frankfurt)**، أقرب حاجة لمصر. الموقع نفسه متظبط يشتغل من Frankfurt برضه (`regions` في `apps/web/vercel.json`).
 3. من **Connection string**:
    - اختاري **Pooled connection**.
    - انسخي الرابط (بيبدأ بـ `postgres://` وفي آخره `sslmode=require`).
