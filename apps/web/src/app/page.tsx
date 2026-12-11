@@ -26,6 +26,23 @@ const DEMOS = [
   { img: "bedroom", title: "شقتك انت", meta: "من الصفر", text: "دخّل مقاسات أوضك وحط ميزانيتك، واختار خاماتك بنفسك.", href: "/flat" },
 ];
 
+// لينك تطبيق Android (Google Play أو ملف APK). لو مش متحدد، الزرار بيقول "قريبًا"
+const ANDROID_URL = process.env.ANDROID_APP_URL?.trim() || null;
+
+function AppButton({ className }: { className: string }) {
+  if (!ANDROID_URL)
+    return (
+      <span className={`${className} ${s.soon}`} aria-disabled="true">
+        تطبيق Android قريبًا
+      </span>
+    );
+  return (
+    <a href={ANDROID_URL} className={className} target="_blank" rel="noopener noreferrer">
+      نزّل تطبيق Android
+    </a>
+  );
+}
+
 const FAQ = [
   { q: "الأسعار دي جاية منين؟", a: "من موردين في الإسكندرية، ومكتوب جنب كل سعر تاريخ آخر تحديث." },
   { q: "لازم أكون مهندس عشان أستخدمه؟", a: "لأ. كفاية تعرف طول وعرض كل أوضة. سقف بيحسب الكميات والهالك والمصنعية." },
@@ -47,6 +64,9 @@ export default function Home() {
           <nav className={s.nav} aria-label="أقسام الصفحة">
             <a href="#about">عن سقف</a>
             <a href="#demos">شقق جاهزة</a>
+            <a href="#app" className={s.navApp}>
+              التطبيق
+            </a>
             <a href="#faq">أسئلة</a>
             <Link href="/login" className={s.navDark}>
               دخول
@@ -198,6 +218,33 @@ export default function Home() {
           </div>
         </section>
 
+        <section id="app" className={`${s.section} ${s.appSec}`}>
+          <div className={`${s.wrap} ${s.app}`}>
+            <div>
+              <p className={s.eyebrow}>التطبيق</p>
+              <h2 className={s.h2}>سقف معاك وانت في الشقة</h2>
+              <p className={s.lead}>
+                نزّل تطبيق سقف على موبايلك، ودخّل مقاسات كل أوضة وانت واقف فيها. شقتك بتتحفظ على موبايلك.
+              </p>
+              <div className={s.ctas}>
+                <AppButton className={s.btnDark} />
+                <Link href="/flat" className={s.btnLight}>
+                  أو كمّل من المتصفح
+                </Link>
+              </div>
+            </div>
+            <div className={s.phone} aria-hidden="true">
+              <div className={s.phoneScreen}>
+                <Image src={IMG("bath")} alt="" fill sizes="260px" />
+                <div className={s.phoneCard}>
+                  <b>الحمام</b>
+                  <span>2.4 × 1.8 م</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
         <section id="faq" className={s.section}>
           <div className={s.wrap}>
             <div className={s.head}>
@@ -230,6 +277,7 @@ export default function Home() {
             <Link href="/flat?demo=1">شقة تجريبية</Link>
             <Link href="/login">تسجيل الدخول</Link>
             <Link href="/privacy">سياسة الخصوصية</Link>
+            <a href="#app">تطبيق Android</a>
           </div>
           <div>
             <h4>للتواصل</h4>
